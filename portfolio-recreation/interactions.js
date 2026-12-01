@@ -281,7 +281,7 @@ background: ${color};`,
 
   function followPointer(event) {
     if (event.pointerType !== 'mouse' || hero.matches('.intro-frame, .inspect, .split-dragging')) return;
-    if (event.target.closest('.site-header')) {
+    if (event.target.closest('.site-header a')) {
       hero.classList.remove('split-following');
       setSplit(50);
       return;
@@ -298,11 +298,6 @@ background: ${color};`,
     hero.classList.remove('split-following');
     setSplit(50);
   });
-  hero.querySelector('.site-header').addEventListener('pointerenter', () => {
-    if (hero.matches('.intro-frame, .inspect, .split-dragging')) return;
-    hero.classList.remove('split-following');
-  });
-
   slider.addEventListener('input', () => {
     hero.classList.remove('split-following');
     if (!hero.classList.contains('inspect')) setSplit(Number(slider.value));

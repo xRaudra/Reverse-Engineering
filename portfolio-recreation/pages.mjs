@@ -97,7 +97,7 @@ function work() {
         <div class="project-caption"><b class="monogram ${p.art}">${p.name === 'Hair System Salons' ? 'HS' : p.name.slice(0,2)}</b><div><h2>${p.name}</h2><p>${p.subtitle}</p></div>${p.locked ? '<span class="on-request">On request</span>' : ''}</div>
       </a>
       ${['phones','chat','health','jira','fashion'].includes(p.art) ? '<button class="scene-toggle" aria-label="Pause preview motion" aria-pressed="false">Ⅱ</button>' : ''}
-    </li>`).join('')}</ul><section class="work-end"><h2>Get in touch.</h2>${contacts()}</section></main>${footer()}`;
+    </li>`).join('')}</ul><section class="work-end"><h2>Get in touch.</h2>${contacts()}<p class="work-source"><a href="https://dineshrevunuru.com/work"${external}>View original project media and case studies ↗</a></p></section></main>${footer()}`;
 }
 
 const experience = [
@@ -149,7 +149,7 @@ function study(p) {
   const pauseChat = p.id === 'hss' ? '<button class="motion pill study-motion" data-study-motion aria-pressed="false">Ⅱ Pause motion</button>' : '';
   const figure = `<figure class="study-art ${p.art}">${artwork(p.art)}</figure>`;
   const locked = `<section class="locked ${p.art}"><div class="locked-art" aria-hidden="true">${artwork(p.art)}</div><form data-lock><span class="lock-label">LOCKED</span><h2>This case study is locked</h2><p>It is here for hiring teams, with a password shared on request.</p><label for="study-password">Password</label><div class="lock-field"><input id="study-password" type="password" required autocomplete="off"><button class="pill primary" type="submit">Unlock</button></div><p class="lock-message" role="status"></p><a href="mailto:${email}?subject=${encodeURIComponent('Password for the ' + p.name + ' case study')}">Ask for the password</a><a href="https://dineshrevunuru.com/${p.id}-case-study"${external}>View the original case study ↗</a></form></section>`;
-  return `<main class="case-study" data-study="${p.id}">${opening}${p.locked ? article + locked : figure + pauseChat + article}<nav class="study-nav" aria-label="Case study navigation"><a class="pill primary" href="/${next.id}-case-study">Next: ${next.name} →</a><a class="pill" href="/work">All work</a></nav>${contact()}</main>${footer()}`;
+  return `<main class="case-study" data-study="${p.id}">${opening}${p.locked ? article + locked : figure + pauseChat + article}<nav class="study-nav" aria-label="Case study navigation"><a class="pill primary" href="/${next.id}-case-study">Next: ${next.name} →</a><a class="pill" href="/work">All work</a><a class="pill" href="https://dineshrevunuru.com/${p.id}-case-study"${external}>Original case study ↗</a></nav>${contact()}</main>${footer()}`;
 }
 
 export const routes = {

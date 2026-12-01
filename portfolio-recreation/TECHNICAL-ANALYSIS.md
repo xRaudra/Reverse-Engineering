@@ -52,3 +52,9 @@ The reference bundle updates the mask and divider together from pointer coordina
 ## Inspect mode states
 
 The unlocked design preview shows the grid, ruler and measured heading. The locked canvas keeps the hovered layer separate from the clicked layer. Hovering marks the candidate and displays its distances, while the left panel continues to show the selected layer. Selecting a layer updates the panel with bounds, position, typography, color and copyable CSS or Tailwind values. This recreation starts each inspection on the Home frame to match the supplied screenshots. The reference can retain a different previously selected layer.
+
+## Navbar, grid and laptop layout follow-up
+
+The homepage split recenters over the identity and each navigation link. Pointer tracking resumes as soon as the pointer leaves those links. The grid starts at the same horizontal coordinate as the identity, including on ultrawide screens.
+
+The comparison covered Work, About, the eight project case studies and four concept articles at laptop and desktop sizes. Work uses the reference's 600px desktop card height and grid gap. About shifts to a compact introduction on screens 720px tall or shorter, and the project studies share the measured content and metadata rails. Work and each project link to the original site for its original media and writing.
