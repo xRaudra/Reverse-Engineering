@@ -1,0 +1,135 @@
+import { conceptRoutes } from './concepts.mjs';
+import { agentsPage, demoPage, loremPage } from './auxiliary.mjs';
+import { artwork } from './art.mjs';
+import { projects } from './projects.mjs';
+
+const linkedIn = 'https://www.linkedin.com/in/dinesh-revunuru/';
+const resume = 'https://drive.google.com/file/d/1q-3PVLEd53O4HyJSeXAfk6OX-iIfHAIe/view';
+const email = 'dineshrevunuru@gmail.com';
+const external = ' target="_blank" rel="noopener noreferrer"';
+const identity = '<a class="identity" href="/"><strong>Dinesh Revunuru</strong><span>Sr. Product Designer</span></a>';
+
+function header(route) {
+  const nav = (url, text) => `<a href="/${url}"${route === url ? ' aria-current="page"' : ''}>${text}</a>`;
+  return `<header class="site-header">${identity}<nav aria-label="Main navigation">${nav('work', 'Work')}${nav('about', 'About')}<a class="social" href="${linkedIn}" aria-label="LinkedIn"${external}><b>in</b></a></nav></header>`;
+}
+
+function contacts() {
+  return `<div class="actions"><a class="pill primary" href="mailto:${email}">${email}</a><a class="pill" href="${linkedIn}"${external}>LinkedIn ↗</a><a class="pill" href="${resume}"${external}>Resume ♧</a></div>`;
+}
+
+function contact() {
+  return `<section class="contact"><h2>If you are thinking about hiring me or would like to discuss a project, get in touch.</h2>${contacts()}</section>`;
+}
+
+function footer(large = false) {
+  return `<footer class="${large ? 'large-footer' : 'small-footer'}"><div>Independent recreation of <a href="https://dineshrevunuru.com/"${external}>Dinesh Revunuru’s portfolio</a>. Unaffiliated with the designer.</div>${large ? '<strong>Designerrr</strong>' : ''}</footer>`;
+}
+
+const testimonials = [
+  ['Within three months we have seen our users spending more time on our app.', 'Mamta Dalmiya', 'Founder & CEO of a professional networking platform'],
+  ['With his background in engineering and his passion for design, Dinesh understands and makes the work go smooth when working in cross functional teams.', 'Rohith Dhanala', 'CEO, Design Director'],
+  ['I really feel like Dinesh is part of our team.', 'Anusha Kannan', 'Project Manager'],
+];
+const skills = [
+  ['Tools I use', 'tools'], ['UX & research', 'chart'], ['Interaction & prototyping', 'health'],
+  ['AI & conversation', 'chat'], ['Design systems', 'design'], ['Code', 'appointment'],
+];
+const wall = ['phones','health','metrics','shop','service','portal','health','chat','service','phones','jira'];
+
+function home() {
+  const hero = `<div class="hero-content"><h1 data-measure="H1"><span>Designed.</span><span>Built.</span></h1><p data-measure="BODY">I’m Dinesh. I build what I design, so nothing gets lost between the design file and the live page.</p><div class="actions"><a class="pill primary" href="#work" data-measure="BUTTON 01">See the work</a><a class="pill" href="/about" data-measure="BUTTON 02">About <span aria-hidden="true">→</span></a></div></div>`;
+  return `<div class="hero" data-hero>
+    ${header('')}${hero}
+    <div class="design-overlay" aria-hidden="true"><div class="design-grid"></div><div class="ruler ruler-x"></div><div class="ruler ruler-y"></div><div class="measurements"></div><span class="dimensions"></span></div>
+    <div class="divider" aria-hidden="true"></div>
+    <div class="hero-controls"><button data-side="design">Design file</button><button data-inspect aria-pressed="false">Click to inspect</button><button data-side="live">Live page</button></div>
+    <input class="split-input" type="range" min="0" max="100" value="50" aria-label="Design file and live page comparison">
+  </div><main class="home-main">
+    <section class="teams"><p>Teams I’ve designed for</p><div class="teams-row"><span>▦ Microsoft</span><span>IBM</span><span>adani</span><span>✧ AMN</span><span>◈ Neuron7.ai</span></div></section>
+    <section class="selected" id="work"><div class="section-head bound"><h2>Selected work.</h2><a class="pill primary" href="/work">See all →</a></div>
+      <div class="wall" tabindex="0" aria-label="Scrollable work gallery"><div class="wall-track">${[0, 1].map(i => `<div class="wall-group" ${i ? 'aria-hidden="true"' : ''}>${wall.map(type => `<figure class="wall-item ${type}"><div class="wall-clip">${artwork(type)}</div>${type === 'metrics' ? '<figcaption>Figures and names changed</figcaption>' : ''}</figure>`).join('')}</div>`).join('')}</div></div>
+      <button class="motion pill" data-motion aria-pressed="false">Ⅱ <span>Pause motion</span></button>
+    </section>
+    <section class="skills bound"><h2>Skills and tools.</h2><div class="skills-grid">${skills.map(([title,type]) => `<article class="skill"><h3>${title}</h3><div class="skill-art">${artwork(type)}</div></article>`).join('')}</div></section>
+    <section class="testimonials bound"><h2>What people say.</h2><div>${testimonials.map(([quote, name, position]) => `<figure><blockquote>“${quote}”</blockquote><figcaption>${name}<small>${position}</small></figcaption></figure>`).join('')}</div></section>
+    ${contact()}</main>${footer(true)}`;
+}
+
+function work() {
+  return `<main class="work-index"><h1>Work.</h1><ul class="projects">${projects.map((p) => `
+    <li class="project">
+      <a class="project-link" href="/${p.id}-case-study" aria-label="${p.name}, ${p.subtitle}">
+        <div class="project-art ${p.art}"><span class="badge">${p.badge}</span><div class="project-scene">${artwork(p.art)}${p.art === 'phones' ? ['shop', 'salon', 'booking'].map(artwork).join('') : ''}</div></div>
+        <div class="project-caption"><b class="monogram ${p.art}">${p.name === 'Hair System Salons' ? 'HS' : p.name.slice(0,2)}</b><div><h2>${p.name}</h2><p>${p.subtitle}</p></div>${p.locked ? '<span class="on-request">On request</span>' : ''}</div>
+      </a>
+      ${['phones','chat','health','jira','fashion'].includes(p.art) ? '<button class="scene-toggle" aria-label="Pause preview motion" aria-pressed="false">Ⅱ</button>' : ''}
+    </li>`).join('')}</ul><section class="work-end"><h2>Get in touch.</h2>${contacts()}</section></main>${footer()}`;
+}
+
+const experience = [
+  ['HS','Hair System Salons', ['Founding Product Designer','Sep 2026 to present'], ['AI Product Designer','Apr 2026 to Sep 2026']],
+  ['N','Neudesic (an IBM Company)', ['User Experience Designer','May 2022 to Jul 2024']],
+  ['M','Maxc Design Studio', ['Founder, Lead UX Designer','May 2021 to Apr 2022'], ['Founder, User Experience Designer','Nov 2019 to Apr 2021']],
+  ['Rd.','Freelance', ['UX/UI Designer','Aug 2017 to Oct 2019']],
+];
+const education = [
+  ['MS, Human-Computer Interaction','DePaul University, Chicago · 2024 to 2026'],
+  ['B.Tech, Computer Science & Engineering','Acharya Nagarjuna University, India · 2016 to 2020'],
+];
+const certifications = [
+  ['Human-Computer Interaction','Top 10% of course takers · IxDF'],
+  ['Gestalt Principles and Visual Design','Top 10% of course takers · IxDF'],
+  ['Data Visualization for Dashboards','Top 10% of course takers · IxDF'],
+  ['Enterprise Design Thinking Practitioner','Certified course · IBM'],
+];
+function about() {
+  const pairs = (heading, rows) => `<section><h2>${heading}</h2><div class="about-pairs">${rows.map(([name, detail]) => `<div><strong>${name}</strong><span>${detail}</span></div>`).join('')}</div></section>`;
+  const tags = (title, items) => `<h3>${title}</h3><ul class="tags">${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
+  return `<main class="about-page">
+    <div class="about-intro"><div class="avatar" aria-hidden="true">DR</div><h1>Hi, I’m Dinesh</h1>
+    <p>I’m a product designer with 7+ years of experience and a background in computer science and HCI. I’m a self-driven, strategic designer who leverages attention to detail and a focus on business results to craft products across tech, healthcare, and e-commerce.</p>
+    <p>At Hair System Salons, I lead design and development for the booking platform, the iOS app, and an AI booking assistant, turning complex problems into products that are simple to use and built to scale. On the side, I design, build, and ship my own products.</p>
+    <div class="actions"><a class="pill primary" href="${resume}"${external}><span aria-hidden="true">▤</span> Resume</a><a class="pill" href="mailto:${email}"><span aria-hidden="true">✉︎</span> Email</a><a class="pill circle" href="${linkedIn}" aria-label="LinkedIn"${external}>in</a><a class="pill circle" href="https://github.com/dineshrevunuru" aria-label="GitHub"${external}>◆</a></div></div>
+    <section><h2>Experience</h2><div class="experience">${experience.map(([symbol, company, ...roles]) => `<article><b class="monogram">${symbol}</b><div><h3>${company}</h3>${roles.map(([role,date]) => `<p>${role}<span>${date}</span></p>`).join('')}</div></article>`).join('')}</div></section>
+    ${pairs('Education',education)}${pairs('Certifications',certifications)}
+    <section><h2>Skills &amp; tools</h2>
+    ${tags('Design', ['Product &amp; interaction design','Prototyping','Design systems','Visual design','Accessibility','Information architecture','User flows &amp; wireframing','User research &amp; synthesis','Usability testing','Journey mapping','Conversational &amp; AI design','Storytelling &amp; presenting','Metrics &amp; A/B testing','Product strategy'])}
+    ${tags('Code', ['Prototypes in code','HTML, CSS &amp; React','LLMs, AI agents &amp; evaluations'])}
+    ${tags('Tools', ['Figma','Adobe Creative Cloud','Claude','Cursor','GitHub'])}</section>
+  </main>${footer()}`;
+}
+
+function study(p) {
+  const article = (p.sections || []).map(([heading, copy, art]) => `<section class="study-section"><div class="study-text"><h2>${heading}</h2><p>${copy}</p></div>${art ? `<figure class="study-art ${art}">${artwork(art)}</figure>` : ''}</section>`).join('');
+  const meta = [['Client', p.client || p.name], ['Year',p.year], ['Role',p.role],['Status',p.status],['Scale',p.scale],['Outcome',p.outcome]];
+  const appStore = p.id === 'hss-app' ? '<a class="pill primary" href="https://apps.apple.com/us/app/hair-system-salons/id6803756152" target="_blank" rel="noopener noreferrer">View on the App Store　↗</a>' : '';
+  const studyLinks = p.id === 'hss'
+    ? '<div class="actions"><a class="pill primary" href="/hss-demo">Try the assistant</a><a class="pill" href="https://www.hairsystemsalons.com" target="_blank" rel="noopener noreferrer">See it on the live site ↗</a></div>'
+    : p.id === 'amn-healthcare'
+      ? '<div class="actions"><a class="pill" href="https://apps.apple.com/us/app/amn-passport-healthcare-jobs/id1476101853" target="_blank" rel="noopener noreferrer">Passport on the App Store ↗</a><a class="pill" href="https://www.amnhealthcare.com/technology/workforce/vendor-management-systems/" target="_blank" rel="noopener noreferrer">ShiftWise Flex ↗</a></div>'
+      : '';
+  const next = projects[(projects.indexOf(p) + 1) % projects.length];
+  const opening = p.id === 'uniquefit'
+    ? `<section class="fashion-open"><h1>${p.title}</h1><div><article><h2>Project overview</h2><p>${p.intro[0]}</p><h2>Client</h2><strong class="fashion-mark">Unique Fit</strong></article><article><h2>My role</h2><strong>${p.role}</strong><p>User research, information architecture, wireframing, visual design and usability testing.</p></article><article><h2>Duration</h2><p>${p.year}</p></article></div></section>`
+    : `<section class="study-open"><dl>${meta.filter(([,v]) => v).map(([key,value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl><div><h1>${p.title}</h1>${p.intro.map(text => `<p>${text}</p>`).join('')}${appStore}${studyLinks}</div></section>`;
+  const pauseChat = p.id === 'hss' ? '<button class="motion pill study-motion" data-study-motion aria-pressed="false">Ⅱ Pause motion</button>' : '';
+  const figure = `<figure class="study-art ${p.art}">${artwork(p.art)}</figure>`;
+  const locked = `<section class="locked ${p.art}"><div class="locked-art" aria-hidden="true">${artwork(p.art)}</div><form data-lock><span class="lock-label">LOCKED</span><h2>This case study is locked</h2><p>It is here for hiring teams, with a password shared on request.</p><label for="study-password">Password</label><div class="lock-field"><input id="study-password" type="password" required autocomplete="off"><button class="pill primary" type="submit">Unlock</button></div><p class="lock-message" role="status"></p><a href="mailto:${email}?subject=${encodeURIComponent('Password for the ' + p.name + ' case study')}">Ask for the password</a><a href="https://dineshrevunuru.com/${p.id}-case-study"${external}>View the original case study ↗</a></form></section>`;
+  return `<main class="case-study" data-study="${p.id}">${opening}${p.locked ? article + locked : figure + pauseChat + article}<nav class="study-nav" aria-label="Case study navigation"><a class="pill primary" href="/${next.id}-case-study">Next: ${next.name} →</a><a class="pill" href="/work">All work</a></nav>${contact()}</main>${footer()}`;
+}
+
+export const routes = {
+  '': { title: 'Dinesh Revunuru — Independent portfolio study', render: home },
+  work: { title: 'Work — Portfolio study', render: work },
+  ...conceptRoutes,
+  lorem: { title: 'Lorem — Portfolio conversation demo', render: loremPage, standalone: true },
+  agents: { title: 'Portfolio dossier — Independent recreation', render: agentsPage, standalone: true },
+  'hss-demo': { title: 'Tara — Sandbox demo', render: demoPage, standalone: true },
+  about: { title: 'About — Portfolio study', render: about },
+  ...Object.fromEntries(projects.map(p => [`${p.id}-case-study`, { title: `${p.name} — Portfolio study`, render: () => study(p) }])),
+};
+
+export function renderPage(route, page) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${page.title}</title><link rel="stylesheet" href="/styles.css"><script src="/interactions.js" defer></script></head><body>${route && !page.standalone ? header(route) : ''}${page.render()}</body></html>\n`;
+}

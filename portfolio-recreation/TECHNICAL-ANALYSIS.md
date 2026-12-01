@@ -1,0 +1,34 @@
+# Reference analysis
+
+Reference inspected on 1 December 2026. The initial link traversal found the three primary pages and eight project case studies. The public sitemap added `/agents`. Case-study and dossier links surfaced Tara, Lorem, four concept case studies and four stand-alone prototypes. `/resume` resolves to `/about`.
+
+## Stack and delivery
+
+- Server-rendered HTML with streamed React Server Component records, chunks under `/_next/static/`, a Next router announcer, and a named Turbopack runtime identify the Next.js App Router. The public runtime includes React 19.3 canary build `3f0b9e61-20260317`. Public production assets do not establish the full dependency manifest or a definitive Next.js patch version.
+- The inspected documents include route-specific minified CSS, generated font classes, local WOFF2 subsets and utility-style classes on legacy pages. Computed styles identify Inter Tight as the main current portfolio face. Public CSS also includes Inter, Poppins, Playfair Display, Geist Mono, IBM Plex Sans, Roboto, Lato and other route-specific faces.
+- The inspector and motion modules contain calls to `requestAnimationFrame`, `ResizeObserver` and `IntersectionObserver`. Stylesheets define responsive rules, CSS keyframes and reduced-motion overrides. The inspected bundles did not establish use of GSAP, Framer Motion or Lenis.
+- Browser responses included HTML, Next.js client-navigation fetches, CSS, scripts, fonts, images and some video. The original also makes Google Analytics and Microsoft Clarity requests. The Lorem route initiated reads of `/api/stt` and `/api/voice` at load. The recreation uses local state for demos and does not include analytics or call the reference APIs.
+
+## Layout and interaction
+
+| Surface | Reference observations |
+| --- | --- |
+| Header and hero | 92px header. At 1440×900, the two-line heading is 176px and begins at y=164. At 768×1024 it is 92px at y=172. At 390×844 it is 76px at y=156. Split inspector layers share the same layout, with a measured design region over the live page. |
+| Work gallery | Full-bleed horizontal strip of 512px-tall desktop previews with phone and desktop aspect ratios, followed by a skill tile grid and testimonial cards. The homepage work anchor is `#work`. The reference couples scroll visibility and reduced-motion behavior to motion controls. |
+| Responsive layout | The reference styles use 1100px and 760px for the skills grid, 900px for the single-column work index and case-study rail collapse, and around 700px for compact inspector controls. |
+| Case studies | Shared left metadata rail and 660px text column on desktop. Uniquefit uses a separate editorial layout with a teal intro band. Microsoft, AMN Healthcare and Adani expose a lock screen and public preview. |
+| Other routes | Tara is a centered sandbox chat with service and booking steps. The dossier resembles a terminal document. Lorem opens from a voice-first launch screen. The four independent concepts pair editorial case studies with runnable demonstrations. |
+
+## Verification
+
+The production build generated all 22 pages, the 404 and the text dossier. Playwright loaded all 22 pages in Chromium at 1440×900, 768×1024 and 390×844, checked route and link coverage, tested for horizontal viewport overflow and JavaScript page errors, and exercised the inspector slider, gallery controls, case-study navigation, public lock forms, Tara booking and login, a concept prototype, and Lorem text replies. The local production server also returned the expected responses for the résumé redirect and 404.
+
+Paired screenshots covered the major route templates and full-height homepage at all three viewport sizes. The first comparisons identified the sticky footer showing through the hero and a two-column Work layout persisting through tablet width. Iteration corrected both, and adjusted heading balance, hero pad and letter spacing, ruler placement, mobile About sizing and the case-study lock composition. The mean per-channel absolute pixel difference in the follow-up homepage screenshots fell from 21.58% to 2.88% at 1440px, 13.72% to 3.07% at 768px, and 6.87% to 3.65% at 390px. These full-viewport averages include blank space and are useful for comparing those iterations, not for certifying visual equivalence.
+
+## Remaining differences
+
+- Work artwork, product screens, marks and portraits use original CSS illustrations, typeset text and monograms. Reference photographs, video, proprietary interfaces and client media were not redistributed. The independently licensed Inter Tight typeface loads through Google Fonts.
+- Deep case-study content is condensed. Prototype videos, the reference’s full set of figures, and detailed article transitions are missing. The intro choreography, moving previews and the inspector measurements are approximations.
+- The case-study forms reproduce the public state and link to the original password workflow. They do not authenticate against the original site.
+- Tara uses a local scripted flow with a test code and no real booking integration. Lorem offers local text responses and optional browser speech playback. Live microphone transcription, generated layouts and the source's server-side voice and model services are absent.
+- The four concept prototypes use visually distinct interfaces and sample data. They cover the central interaction in each concept. Some secondary paths, assets, embedded media and research notes are omitted.
