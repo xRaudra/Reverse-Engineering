@@ -76,7 +76,7 @@ if (hero) {
       introBoxes.replaceChildren(...[...overlay.children].map((box, index) => {
         const copy = box.cloneNode(false);
         copy.className = 'intro-box';
-        copy.style.setProperty('--draw-delay', `${1500 + index * 108}ms`);
+        copy.style.setProperty('--draw-delay', `${630 + index * 55}ms`);
         return copy;
       }));
       intro.querySelector('.intro-caption').textContent = `HOME — ${hero.clientWidth} × ${hero.clientHeight}`;
@@ -389,10 +389,19 @@ background: ${color};`,
   measure();
   document.fonts.ready.then(measure);
   new ResizeObserver(measure).observe(hero);
-  if (!reducedMotion.matches && !location.hash) {
+  let shouldPlayIntro = !reducedMotion.matches && !location.hash;
+  if (shouldPlayIntro) {
+    try {
+      shouldPlayIntro = sessionStorage.getItem('portfolio-intro-seen') !== '1';
+      sessionStorage.setItem('portfolio-intro-seen', '1');
+    } catch {
+      // A browser with storage disabled can still play the intro.
+    }
+  }
+  if (shouldPlayIntro) {
     hero.classList.add('intro-frame');
     measure();
-    introTimer = setTimeout(finishIntro, 4900);
+    introTimer = setTimeout(finishIntro, 2390);
     reducedMotion.addEventListener('change', event => { if (event.matches) finishIntro(); });
   }
 }

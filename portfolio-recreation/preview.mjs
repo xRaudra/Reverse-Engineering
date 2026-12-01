@@ -5,6 +5,7 @@ import { extname, resolve, sep } from 'node:path';
 const root = resolve('dist');
 const port = Number(process.env.PORT || 3100);
 const types = {
+  '.woff2': 'font/woff2',
   '.webp': 'image/webp',
   '.avif': 'image/avif',
   '.png': 'image/png',

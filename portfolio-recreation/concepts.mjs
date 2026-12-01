@@ -89,7 +89,7 @@ const conceptLogos = {
 };
 function conceptMedia(concept) {
   if (concept.accent !== 'green') return '';
-  return `<figure class="reference-figure"><img src="/media/images/publix-the-trip/customer-journey.png" alt="Customer journey map" loading="lazy">${['attention','control','recovery'].map(name => `<video src="/media/images/publix-the-trip-v3/${name}-loop.mp4" aria-label="${name} prototype demo" controls playsinline preload="metadata"></video>`).join('')}</figure>`;
+  return `<figure class="reference-figure"><img src="/media/images/publix-the-trip/customer-journey.png" alt="Customer journey map" loading="lazy">${['attention','control','recovery'].map(name => `<video src="/media/images/publix-the-trip-v3/${name}-loop.mp4" aria-label="${name} prototype demo" controls playsinline preload="none"></video>`).join('')}</figure>`;
 }
 function conceptPage(concept) {
   return `<header class="concept-header"><a href="/">Rd.</a><nav><a href="/work">Work</a><a href="/resume">Resume</a></nav></header>

@@ -79,7 +79,7 @@ function home() {
     ${header('')}${hero}
     <div class="design-overlay" aria-hidden="true"><div class="design-grid"></div><div class="ruler ruler-x"></div><div class="ruler ruler-y"></div><div class="measurements"></div><div class="inspect-guides"></div><span class="dimensions"></span></div>
     <div class="divider" aria-hidden="true"></div>
-    <div class="intro-sheet" aria-hidden="true" inert><div class="intro-columns">${Array.from({ length: 12 }, (_, i) => `<i style="--column:${i}"></i>`).join('')}</div><div class="intro-ink"></div><div class="intro-boxes"></div><div class="intro-pointer">➤ <b>Dinesh</b></div><small class="intro-caption"></small><div class="intro-edge"></div></div>
+    <div class="intro-sheet" aria-hidden="true" inert><div class="intro-columns">${Array.from({ length: 12 }, (_, i) => `<i style="--column:${i}"></i>`).join('')}</div><div class="intro-ink"></div><div class="intro-boxes"></div><div class="intro-pointer"><svg viewBox="0 0 16 22" aria-hidden="true"><path d="M2 1.5 14 13h-5l2.3 5.6-2.7 1.1L6.4 14 2 18z" fill="#fff" stroke="#7b7b7b" stroke-width="1.2" stroke-linejoin="round"/></svg><b>Dinesh</b></div><small class="intro-caption"></small><div class="intro-edge"></div></div>
     <div class="hero-controls"><button data-side="design">Design file</button><button data-inspect aria-pressed="false">Click to inspect</button><button data-side="live">Live page</button></div>
     <aside class="inspect-panel" aria-label="Design inspector" inert>
       <div class="inspect-title"><span data-inspect-icon aria-hidden="true">#</span><div><strong data-inspect-name>Home</strong><small data-inspect-context>Frame · Page 1</small></div><button data-inspect-step="-1" aria-label="Previous layer">‹</button><button data-inspect-step="1" aria-label="Next layer">›</button><button data-inspect-close aria-label="Close inspector">−</button></div>
@@ -119,8 +119,8 @@ function workPreview(project) {
   if (project.id === 'hss-app') return `<div class="work-phone-strip">${reference.workPhones.filter(Boolean).map(src => photo(src,'','project-phone')).join('')}</div>`;
   const src = reference.projectImages[project.id];
   const video = previewVideos[project.id];
-  if (project.id === 'hss') return `<div class="work-chat-preview">${photo('/media/sketches/work/hss-tara.jpg','','chat-avatar')}<video class="reference-work reference-phone" src="${video}" muted loop playsinline preload="metadata" aria-label="${escapeAttribute(project.subtitle)}"></video></div>`;
-  if (video) return `<video class="reference-work reference-phone" src="${video}"${src ? ` poster="${src}"` : ''} muted loop playsinline preload="metadata" aria-label="${escapeAttribute(project.subtitle)}"></video>`;
+  if (project.id === 'hss') return `<div class="work-chat-preview">${photo('/media/sketches/work/hss-tara.jpg','','chat-avatar')}<video class="reference-work reference-phone" src="${video}" muted loop playsinline preload="none" aria-label="${escapeAttribute(project.subtitle)}"></video></div>`;
+  if (video) return `<video class="reference-work reference-phone" src="${video}"${src ? ` poster="${src}"` : ''} muted loop playsinline preload="none" aria-label="${escapeAttribute(project.subtitle)}"></video>`;
   if (project.id === 'microsoft') return `<div class="work-preview-pair">${photo(src,project.subtitle)}${photo('/media/sketches/work/wall/microsoft-request-help.webp','Surface request form')}</div>`;
   if (project.id === 'amn-healthcare') return `<div class="work-amn-preview">${photo(src,project.subtitle,'reference-work reference-phone')}<div class="work-amn-scenes">${[
     ['amn-bg-nurse.jpg','Passport welcome screen photo'], ['amn-jane.webp','Profile portrait'],
@@ -202,7 +202,7 @@ function study(p) {
     : '';
   const pauseChat = p.id === 'hss' ? '<button class="motion pill study-motion" data-study-motion aria-pressed="false">Ⅱ Pause motion</button>' : '';
   const figure = p.id === 'hss'
-    ? '<figure class="study-art chat"><video src="/media/case-studies/hss/booking-flow.mp4" poster="/media/sketches/work/posters/hss-booking-flow-at.jpg" controls playsinline preload="metadata" aria-label="Booking flow"></video></figure>'
+    ? '<figure class="study-art chat"><video src="/media/case-studies/hss/booking-flow.mp4" poster="/media/sketches/work/posters/hss-booking-flow-at.jpg" controls playsinline preload="none" aria-label="Booking flow"></video></figure>'
     : `<figure class="study-art ${p.art}">${artwork(p.art)}</figure>`;
   const locked = `<section class="locked ${p.art}"><div class="locked-art" aria-hidden="true">${artwork(p.art)}</div><form data-lock><span class="lock-label">LOCKED</span><h2>This case study is locked</h2><p>It is here for hiring teams, with a password shared on request.</p><label for="study-password">Password</label><div class="lock-field"><input id="study-password" type="password" required autocomplete="off"><button class="pill primary" type="submit">Unlock</button></div><p class="lock-message" role="status"></p><a href="mailto:${email}?subject=${encodeURIComponent('Password for the ' + p.name + ' case study')}">Ask for the password</a></form></section>`;
   return `<main class="case-study" data-study="${p.id}">${opening}${p.locked ? article + locked : (content?.hasHero ? '' : figure) + pauseChat + article + extraPreview}<nav class="study-nav" aria-label="Case study navigation"><a class="pill primary" href="/${next.id}-case-study">Next: ${next.name} →</a><a class="pill" href="/work">All work</a></nav>${contact()}</main>${footer()}`;
@@ -220,5 +220,5 @@ export const routes = {
 };
 
 export function renderPage(route, page) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${page.title}</title><link rel="icon" href="/media/icon.png"><link rel="apple-touch-icon" href="/media/apple-icon.png"><link rel="stylesheet" href="/styles.css"><script src="/interactions.js" defer></script></head><body>${route && !page.standalone ? header(route) : ''}${page.render()}</body></html>\n`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${page.title}</title><link rel="icon" href="/media/icon.png"><link rel="apple-touch-icon" href="/media/apple-icon.png"><link rel="preload" href="/media/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css"><script src="/interactions.js" defer></script></head><body>${route && !page.standalone ? header(route) : ''}${page.render()}</body></html>\n`;
 }
