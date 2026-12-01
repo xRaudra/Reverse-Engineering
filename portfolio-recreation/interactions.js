@@ -7,7 +7,8 @@ if (hero) {
   const overlay = hero.querySelector('.measurements');
   const inspect = hero.querySelector('[data-inspect]');
   const panel = hero.querySelector('.inspect-panel');
-  const layerNames = ['Name', 'Work link', 'About link', 'LinkedIn icon', 'Heading / Display', 'Description', 'Primary button', 'Secondary button'];
+  const guides = hero.querySelector('.inspect-guides');
+  const layerNames = ['Name', 'Work link', 'About link', 'LinkedIn icon', 'Heading / Display', 'Body', 'See the work', 'About'];
   const anchors = [...hero.querySelectorAll('.identity, nav a, [data-measure]')];
   let inspectionReturnSplit = 50;
   let split = 50;
@@ -19,7 +20,17 @@ if (hero) {
     hero.querySelector('.hero-content').cloneNode(true),
   );
   const captions = ['NAME', 'NAV 01', 'NAV 02', 'ICON', 'H1', 'BODY', 'BUTTON 01', 'BUTTON 02'];
-  let selected = 4;
+  let selected = -1;
+  let hovered = null;
+  let geometry = [];
+  let language = 'css';
+  let code = {};
+  let frameWidth = 0;
+  let frameHeight = 0;
+  const number = value => Math.round(value);
+  const dimensional = value => `${number(value)}px`;
+  const item = selector => panel.querySelector(selector);
+  const write = (selector, text) => { item(selector).textContent = text; };
   const identifiers = [1, 2, 2, 2, 3, 4, 5, 6];
   let introTimer;
 
@@ -39,23 +50,26 @@ if (hero) {
 
   function measure() {
     const origin = hero.getBoundingClientRect();
-    overlay.replaceChildren(...anchors.map((anchor, index) => {
-      const rect = anchor.getBoundingClientRect();
+    frameWidth = hero.clientWidth;
+    frameHeight = hero.clientHeight;
+    geometry = anchors.map(anchor => {
+      const { left, top, width, height } = anchor.getBoundingClientRect();
+      return { x: left - origin.left, y: top - origin.top, width, height };
+    });
+    overlay.replaceChildren(...geometry.map(({ x, y, width, height }, index) => {
       const box = document.createElement('span');
-      box.className = index === selected ? 'measure active' : 'measure';
+      box.className = 'measure';
       box.dataset.label = String(identifiers[index]);
-      if (anchor.matches('.pill')) {
-        box.classList.add('measure-pill');
-        box.textContent = anchor.textContent;
-      }
       box.dataset.wire = captions[index];
-      box.dataset.size = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
-      Object.assign(box.style, {
-        left: `${rect.left - origin.left}px`,
-        top: `${rect.top - origin.top}px`,
-        width: `${rect.width}px`,
-        height: `${rect.height}px`,
-      });
+      box.dataset.size = `${number(width)} × ${number(height)}`;
+      if (anchors[index].matches('.pill')) {
+        box.classList.add('measure-pill');
+        box.textContent = anchors[index].textContent;
+      }
+      const corners = document.createElement('i');
+      corners.className = 'measure-corners';
+      box.append(corners);
+      Object.assign(box.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' });
       return box;
     }));
     if (hero.classList.contains('intro-frame')) {
@@ -77,17 +91,140 @@ if (hero) {
         return mark;
       }));
     }
+    hero.querySelector('.dimensions').textContent = `Home · ${frameWidth} × ${frameHeight}`;
+    renderCanvas();
+    renderPanel();
+  }
+
+  function spacing(axis, x, y, length, lines) {
+    if (length < 3) return;
+    const line = document.createElement('span');
+    line.className = 'inspect-distance ' + axis;
+    const label = document.createElement('b');
+    label.textContent = number(length);
+    line.append(label);
+    Object.assign(line.style, { left: x + 'px', top: y + 'px', [axis === 'horizontal' ? 'width' : 'height']: length + 'px' });
+    lines.push(line);
+  }
+
+  function renderCanvas() {
+    const locked = hero.classList.contains('inspect');
+    const outlined = locked ? selected : 4;
+    [...overlay.children].forEach((box, index) => {
+      box.classList.toggle('active', index === outlined);
+      box.classList.toggle('hovered', locked && index === hovered && index !== outlined);
+      box.dataset.layerName = layerNames[index];
+    });
+    const selection = geometry[outlined];
+    const rulers = [hero.querySelector('.ruler-x'), hero.querySelector('.ruler-y')];
+    rulers.forEach(ruler => ruler.querySelector('.ruler-selection')?.remove());
+    if (selection) {
+      for (const [ruler, offset, size] of [[rulers[0], selection.x, selection.width], [rulers[1], selection.y, selection.height]]) {
+        const band = document.createElement('span');
+        band.className = 'ruler-selection';
+        band.style.setProperty('--offset', offset + 'px');
+        band.style.setProperty('--length', size + 'px');
+        ruler.prepend(band);
+      }
+    }
+    const lines = [];
+    const target = geometry[locked ? hovered ?? selected : 4];
+    if (locked && target) {
+      const { x, y, width, height } = target;
+      const centerX = x + width / 2;
+      const centerY = y + height / 2;
+      spacing('horizontal', 0, centerY, x, lines);
+      spacing('horizontal', x + width, centerY, frameWidth - x - width, lines);
+      spacing('vertical', centerX, 0, y, lines);
+      spacing('vertical', centerX, y + height, frameHeight - y - height, lines);
+    } else if (!locked && geometry.length) {
+      const [name, , , , title, body, primary, secondary] = geometry;
+      const rail = Math.min(frameWidth - 15, title.x + title.width + 36);
+      spacing('horizontal', 0, frameHeight - 136, name.x, lines);
+      spacing('vertical', rail, 92, title.y - 92, lines);
+      const titleLine = anchors[4].firstElementChild.offsetHeight;
+      spacing('vertical', rail, title.y + titleLine, title.height - 2 * titleLine, lines);
+      spacing('vertical', rail, title.y + title.height, body.y - title.y - title.height, lines);
+      spacing('vertical', rail, body.y + body.height, primary.y - body.y - body.height, lines);
+      spacing('horizontal', primary.x + primary.width, primary.y + primary.height + 12, secondary.x - primary.x - primary.width, lines);
+    }
+    guides.replaceChildren(...lines);
+  }
+
+  function renderValues(selector, values) {
+    item(selector).replaceChildren(...values.flatMap(([label, value]) => {
+      const key = document.createElement('small');
+      const data = document.createElement('button');
+      key.textContent = label;
+      data.textContent = value;
+      data.dataset.inspectValue = '';
+      return [key, data];
+    }));
+  }
+
+  function renderPanel() {
     const target = anchors[selected];
-    const rect = target.getBoundingClientRect();
-    const style = getComputedStyle(target);
-    panel.querySelector('[data-inspect-name]').textContent = layerNames[selected];
-    panel.querySelector('[data-inspect-size]').textContent = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
-    panel.querySelector('[data-inspect-position]').textContent = `X　${Math.round(rect.left - origin.left)}　　Y　${Math.round(rect.top - origin.top)}`;
-    panel.querySelector('[data-inspect-font]').textContent = `Inter Tight · ${style.fontSize} · ${style.fontWeight}`;
-    panel.querySelector('[data-inspect-code]').textContent = `font-size: ${style.fontSize};
-font-weight: ${style.fontWeight};
-line-height: ${style.lineHeight};`;
-    hero.querySelector('.dimensions').textContent = `Home · ${innerWidth} × ${innerHeight}`;
+    const bounds = geometry[selected] ?? { x: 0, y: 0, width: frameWidth, height: frameHeight };
+    const margins = ['top', 'left', 'right', 'bottom'];
+    const gutter = number(geometry[0]?.x || 0);
+    const style = target ? getComputedStyle(target) : null;
+    const isButton = target?.matches('.pill');
+    const isBody = selected === 5;
+    const typography = style ? {
+      size: style.fontSize, weight: isBody ? '429' : style.fontWeight, line: style.lineHeight,
+      letter: selected === 4 ? '-0.045em' : isBody ? '-0.005em' : style.letterSpacing,
+      align: style.textAlign,
+    } : null;
+    const swatch = !target ? '#FCFCFD' : '#1D1B1B';
+    const color = isBody ? swatch + '9E' : swatch;
+    write('[data-inspect-name]', layerNames[selected] ?? 'Home');
+    write('[data-inspect-context]', target ? `${isButton ? 'Component' : 'Text'} · Home / Hero` : 'Frame · Page 1');
+    write('[data-inspect-icon]', target ? isButton ? '◇' : 'T' : '#');
+    write('[data-inspect-spacing]', target ? 'Padding' : 'Margin');
+    write('[data-inspect-size]', `${number(bounds.width)} × ${number(bounds.height)}`);
+    margins.forEach(side => {
+      const value = target && isButton ? parseFloat(style.getPropertyValue('padding-' + side)) : (!target && ['left', 'right'].includes(side) ? gutter : 0);
+      write(`[data-margin="${side}"]`, value || '–');
+    });
+    renderValues('[data-inspect-position]', [['X', number(bounds.x)], ['Y', number(bounds.y)]]);
+    item('[data-inspect-grid]').hidden = Boolean(target);
+    write('[data-inspect-grid]', `Layout grid
+12 columns · gutter 24 · margin ${gutter}`);
+    item('[data-typography]').hidden = !target;
+    if (typography) {
+      write('[data-inspect-font]', `Inter Tight
+${Number(typography.weight) >= 550 ? 'Semibold' : 'Regular'} · ${typography.weight}`);
+      renderValues('[data-inspect-type-values]', [
+        ['Size', parseFloat(typography.size)], ['Line', parseFloat(typography.line)],
+        ['Letter', typography.letter.endsWith('em') ? parseFloat(typography.letter) * 100 + '%' : typography.letter],
+        ['Align', typography.align],
+      ]);
+      write('[data-inspect-sample]', target.innerText.replace(/\s+/g, ' ').trim());
+    }
+    write('[data-inspect-color-label]', target ? 'Text' : 'Frame fill');
+    write('[data-inspect-color]', swatch);
+    write('[data-inspect-opacity]', isBody ? '62%' : '100%');
+    item('[data-inspect-swatch]').style.background = color;
+    const size = `width: ${dimensional(bounds.width)};
+height: ${dimensional(bounds.height)};`;
+    code = {
+      css: typography ? `${size}
+font-family: "Inter Tight";
+font-size: ${typography.size};
+font-weight: ${typography.weight};
+line-height: ${typography.line};
+letter-spacing: ${typography.letter};
+color: ${color};` : `${size}
+background: ${color};`,
+      tailwind: `w-[${dimensional(bounds.width)}] h-[${dimensional(bounds.height)}] ${typography ? `text-[${typography.size}] font-[${typography.weight}] leading-[${typography.line}] text-[${color}]` : `bg-[${color}]`}`,
+    };
+    write('[data-inspect-code]', code[language]);
+  }
+
+  function selectLayer(index) {
+    selected = index;
+    renderCanvas();
+    renderPanel();
   }
 
   function toggleInspect(enabled) {
@@ -100,6 +237,9 @@ line-height: ${style.lineHeight};`;
     inspect.setAttribute('aria-pressed', String(enabled));
     slider.disabled = enabled;
     inspect.textContent = enabled ? 'Exit inspect' : 'Click to inspect';
+    hovered = null;
+    if (enabled) selectLayer(-1);
+    else renderCanvas();
     setSplit(enabled ? 100 : inspectionReturnSplit);
   }
 
@@ -109,19 +249,29 @@ line-height: ${style.lineHeight};`;
   });
   panel.querySelectorAll('[data-inspect-step]').forEach(button => {
     button.addEventListener('click', () => {
-      selected = (selected + Number(button.dataset.inspectStep) + anchors.length) % anchors.length;
-      measure();
+      const count = anchors.length + 1;
+      selectLayer((selected + 1 + Number(button.dataset.inspectStep) + count) % count - 1);
     });
   });
-  panel.querySelector('[data-inspect-copy]').addEventListener('click', async event => {
-    const button = event.currentTarget;
+  panel.querySelectorAll('[data-inspect-language]').forEach(button => {
+    button.addEventListener('click', () => {
+      language = button.dataset.inspectLanguage;
+      panel.querySelectorAll('[data-inspect-language]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
+      write('[data-inspect-code]', code[language]);
+    });
+  });
+  panel.addEventListener('click', async event => {
+    const button = event.target.closest('[data-inspect-copy], [data-inspect-value]');
+    if (!button) return;
+    const value = button.hasAttribute('data-inspect-copy') ? code[language] : button.textContent;
     try {
-      await navigator.clipboard.writeText(panel.querySelector('[data-inspect-code]').textContent);
-      button.textContent = 'Copied';
+      await navigator.clipboard.writeText(value);
+      write('[data-inspect-status]', 'Copied ' + value);
+      button.dataset.copied = '';
+      setTimeout(() => { delete button.dataset.copied; }, 1000);
     } catch {
-      button.textContent = 'Select CSS to copy';
+      write('[data-inspect-status]', 'Clipboard unavailable');
     }
-    setTimeout(() => { button.textContent = 'Copy'; }, 1500);
   });
 
   function setFromPointer(event) {
@@ -190,18 +340,31 @@ line-height: ${style.lineHeight};`;
     touchDrag = undefined;
     if (!dragged) toggleInspect(!hero.classList.contains('inspect'));
   });
-  anchors.forEach((anchor, index) => {
-    anchor.addEventListener('click', event => {
-      if (!hero.classList.contains('inspect')) return;
-      event.preventDefault();
-      selected = index;
-      measure();
-    });
-    anchor.addEventListener('pointerenter', () => {
-      if (!hero.classList.contains('inspect')) return;
-      selected = index;
-      measure();
-    });
+  function layerAt(element) {
+    return anchors.findIndex(anchor => anchor.contains(element));
+  }
+
+  function onCanvas(element) {
+    return !element.closest('.inspect-panel, .hero-controls, .split-input');
+  }
+
+  hero.addEventListener('pointermove', event => {
+    if (!hero.classList.contains('inspect') || event.pointerType !== 'mouse') return;
+    const index = onCanvas(event.target) ? layerAt(event.target) : -1;
+    const next = index < 0 ? null : index;
+    if (hovered === next) return;
+    hovered = next;
+    renderCanvas();
+  });
+  hero.addEventListener('pointerleave', () => {
+    if (hovered === null) return;
+    hovered = null;
+    renderCanvas();
+  });
+  hero.addEventListener('click', event => {
+    if (!hero.classList.contains('inspect') || !onCanvas(event.target)) return;
+    event.preventDefault();
+    selectLayer(layerAt(event.target));
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && hero.classList.contains('inspect')) {
