@@ -37,13 +37,40 @@ const skills = [
 ];
 const wall = ['phones','health','metrics','shop','service','portal','health','chat','service','phones','jira'];
 
+function skillScene(type) {
+  if (type === 'chart') return `<div class="research-cycle" role="img" aria-label="Four survey charts on age, returns, purchasing priorities and where respondents buy clothes">
+    ${artwork(type)}
+    <div class="research-chart research-alt"><b>Why users returned clothes they purchased online</b><div class="research-pie returns"></div><small>Size and fit · 52%　 Looks different · 27.2%</small></div>
+    <div class="research-chart research-alt"><b>What matters when users purchase clothes</b><div class="research-horizontal">${[['Quality',46.8],['Price',83.3],['Color',12.5],['Size &amp; fit',72.6],['Style',44.3]].map(([label,value])=>`<span>${label}<i style="--bar:${value}%"></i></span>`).join('')}</div></div>
+    <div class="research-chart research-alt"><b>Where people purchase clothes most often</b><div class="research-pie purchase"></div><small>Online · 65%　 Store · 34%</small></div>
+  </div>`;
+  if (type === 'chat') return `<div class="chat-window skill-chat"><div class="chat-head"><i>T</i><div>Tara <small>AI booking assistant</small></div></div><div class="skill-chat-thread">
+    <p class="skill-chat-user">I’d like to book a consultation.</p>
+    <div class="skill-chat-typing" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="skill-chat-services"><p>I can help you choose a service.</p><span>Free Consultation</span><span>Hair System Service</span><span>Hair System Service + Color</span></div>
+    <div class="skill-chat-calendar"><p>Pick a day and time that works for you.</p><strong>August 2027</strong><div>9　10　11　12　13</div><span>10:30 AM　　1:00 PM</span></div>
+  </div></div>`;
+  if (type === 'health') return `<div class="prototype-pan">${artwork(type)}<span class="prototype-pointer">➤</span></div>`;
+  if (type === 'appointment') return `<div class="code-preview">${artwork(type)}<span class="code-build">✓ Build complete</span></div>`;
+  if (type === 'design') return `<div class="component-cycle">${artwork(type)}<div class="component-variants"><small>◇ Button · variants</small><div><b>Primary</b><b>Secondary</b><b>Disabled</b></div><small>◇ Tokens</small><div><i></i><i></i><i></i><i></i></div></div></div>`;
+  return artwork(type);
+}
+
 function home() {
   const hero = `<div class="hero-content"><h1 data-measure="H1"><span>Designed.</span><span>Built.</span></h1><p data-measure="BODY">I’m Dinesh. I build what I design, so nothing gets lost between the design file and the live page.</p><div class="actions"><a class="pill primary" href="#work" data-measure="BUTTON 01">See the work</a><a class="pill" href="/about" data-measure="BUTTON 02">About <span aria-hidden="true">→</span></a></div></div>`;
   return `<div class="hero" data-hero>
     ${header('')}${hero}
     <div class="design-overlay" aria-hidden="true"><div class="design-grid"></div><div class="ruler ruler-x"></div><div class="ruler ruler-y"></div><div class="measurements"></div><span class="dimensions"></span></div>
     <div class="divider" aria-hidden="true"></div>
+    <div class="intro-sheet" aria-hidden="true" inert><div class="intro-columns">${Array.from({ length: 12 }, (_, i) => `<i style="--column:${i}"></i>`).join('')}</div><div class="intro-ink"></div><div class="intro-boxes"></div><div class="intro-pointer">➤ <b>Dinesh</b></div><small class="intro-caption"></small><div class="intro-edge"></div></div>
     <div class="hero-controls"><button data-side="design">Design file</button><button data-inspect aria-pressed="false">Click to inspect</button><button data-side="live">Live page</button></div>
+    <aside class="inspect-panel" aria-label="Design inspector" inert>
+      <div class="inspect-title"><div><strong data-inspect-name>Heading / Display</strong><small>Home / Design file</small></div><button data-inspect-step="-1" aria-label="Previous layer">‹</button><button data-inspect-step="1" aria-label="Next layer">›</button><button data-inspect-close aria-label="Close inspector">−</button></div>
+      <p>Pick a layer on the canvas to see its measurements and styles.</p>
+      <div class="inspect-details"><strong>Layout</strong><div class="inspect-size" data-inspect-size></div><small data-inspect-position></small></div>
+      <div class="inspect-details"><strong>Typography</strong><p data-inspect-font></p></div>
+      <div class="inspect-details"><strong>CSS</strong><button data-inspect-copy>Copy</button><pre data-inspect-code></pre></div>
+    </aside>
     <input class="split-input" type="range" min="0" max="100" value="50" aria-label="Design file and live page comparison">
   </div><main class="home-main">
     <section class="teams"><p>Teams I’ve designed for</p><div class="teams-row"><span>▦ Microsoft</span><span>IBM</span><span>adani</span><span>✧ AMN</span><span>◈ Neuron7.ai</span></div></section>
@@ -51,9 +78,9 @@ function home() {
       <div class="wall" tabindex="0" aria-label="Scrollable work gallery"><div class="wall-track">${[0, 1].map(i => `<div class="wall-group" ${i ? 'aria-hidden="true"' : ''}>${wall.map(type => `<figure class="wall-item ${type}"><div class="wall-clip">${artwork(type)}</div>${type === 'metrics' ? '<figcaption>Figures and names changed</figcaption>' : ''}</figure>`).join('')}</div>`).join('')}</div></div>
       <button class="motion pill" data-motion aria-pressed="false">Ⅱ <span>Pause motion</span></button>
     </section>
-    <section class="skills bound"><h2>Skills and tools.</h2><div class="skills-grid">${skills.map(([title,type]) => `<article class="skill"><h3>${title}</h3><div class="skill-art">${artwork(type)}</div></article>`).join('')}</div></section>
+    <section class="skills bound"><h2>Skills and tools.</h2><div class="skills-grid">${skills.map(([title,type]) => `<article class="skill" data-skill="${type}"><h3>${title}</h3><div class="skill-art">${skillScene(type)}</div></article>`).join('')}</div></section>
     <section class="testimonials bound"><h2>What people say.</h2><div>${testimonials.map(([quote, name, position]) => `<figure><blockquote>“${quote}”</blockquote><figcaption>${name}<small>${position}</small></figcaption></figure>`).join('')}</div></section>
-    ${contact()}</main>${footer(true)}`;
+    ${contact()}<span class="footer-trigger" aria-hidden="true"></span></main>${footer(true)}`;
 }
 
 function work() {

@@ -29,7 +29,7 @@ export function artwork(type) {
     case 'tools':
       return '<div class="tool-fan"><span class="figma"><i></i><i></i><i></i><i></i><i></i></span><span>✳</span><span>◈</span></div>';
     case 'chart':
-      return `<div class="research-chart"><b>Age groups of the people who responded to the survey</b><div>${bars([26,42,36,24,12,3])}</div><small>18–22　 23–27　 28–32　 33–37　 38–42</small></div>`;
+      return `<div class="research-chart"><b>Age groups of the people who responded to the survey</b><div>${bars([16,28,36,24,12,3])}</div><small>18–22　 23–27　 28–32　 33–37　 38–42</small></div>`;
     case 'design':
       return '<div class="design-card"><small>◇ Job card</small><div><i></i><b>Mat. Child Health</b><p>Los Angeles, California</p><small>Surgical Technologist · Operating Room</small><strong>$2,345/wk</strong></div><p>Tag · Mat. Child Health　 ▪ Teal</p></div>';
     case 'appointment':

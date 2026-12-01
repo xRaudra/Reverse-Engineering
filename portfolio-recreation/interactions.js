@@ -6,7 +6,16 @@ if (hero) {
   const divider = hero.querySelector('.divider');
   const overlay = hero.querySelector('.measurements');
   const inspect = hero.querySelector('[data-inspect]');
+  const panel = hero.querySelector('.inspect-panel');
+  const layerNames = ['Name', 'Work link', 'About link', 'LinkedIn icon', 'Heading / Display', 'Description', 'Primary button', 'Secondary button'];
   const anchors = [...hero.querySelectorAll('.identity, nav a, [data-measure]')];
+  let inspectionReturnSplit = 50;
+  const intro = hero.querySelector('.intro-sheet');
+  const introBoxes = intro.querySelector('.intro-boxes');
+  intro.querySelector('.intro-ink').replaceChildren(
+    hero.querySelector('.site-header').cloneNode(true),
+    hero.querySelector('.hero-content').cloneNode(true),
+  );
   const captions = ['NAME', 'NAV 01', 'NAV 02', 'ICON', 'H1', 'BODY', 'BUTTON 01', 'BUTTON 02'];
   let selected = 4;
   const identifiers = [1, 2, 2, 2, 3, 4, 5, 6];
@@ -44,6 +53,15 @@ if (hero) {
       });
       return box;
     }));
+    if (hero.classList.contains('intro-frame')) {
+      introBoxes.replaceChildren(...[...overlay.children].map((box, index) => {
+        const copy = box.cloneNode(false);
+        copy.className = 'intro-box';
+        copy.style.setProperty('--draw-delay', `${1500 + index * 108}ms`);
+        return copy;
+      }));
+      intro.querySelector('.intro-caption').textContent = `HOME — ${hero.clientWidth} × ${hero.clientHeight}`;
+    }
     for (const [axis, size] of [['x', hero.clientWidth], ['y', hero.clientHeight]]) {
       const marks = hero.querySelector('.ruler-' + axis);
       marks.replaceChildren(...Array.from({ length: Math.floor(size / 80) }, (_, index) => {
@@ -54,22 +72,58 @@ if (hero) {
         return mark;
       }));
     }
+    const target = anchors[selected];
+    const rect = target.getBoundingClientRect();
+    const style = getComputedStyle(target);
+    panel.querySelector('[data-inspect-name]').textContent = layerNames[selected];
+    panel.querySelector('[data-inspect-size]').textContent = `${Math.round(rect.width)} × ${Math.round(rect.height)}`;
+    panel.querySelector('[data-inspect-position]').textContent = `X　${Math.round(rect.left - origin.left)}　　Y　${Math.round(rect.top - origin.top)}`;
+    panel.querySelector('[data-inspect-font]').textContent = `Inter Tight · ${style.fontSize} · ${style.fontWeight}`;
+    panel.querySelector('[data-inspect-code]').textContent = `font-size: ${style.fontSize};
+font-weight: ${style.fontWeight};
+line-height: ${style.lineHeight};`;
     hero.querySelector('.dimensions').textContent = `Home · ${innerWidth} × ${innerHeight}`;
   }
 
   function toggleInspect(enabled) {
     finishIntro();
+    if (enabled === hero.classList.contains('inspect')) return;
+    if (enabled) inspectionReturnSplit = Number(slider.value);
     hero.classList.toggle('inspect', enabled);
+    panel.inert = !enabled;
     inspect.setAttribute('aria-pressed', String(enabled));
     inspect.textContent = enabled ? 'Exit inspect' : 'Click to inspect';
-    if (enabled && Number(slider.value) < 10) setSplit(50);
+    setSplit(enabled ? 100 : inspectionReturnSplit);
   }
+
+  panel.querySelector('[data-inspect-close]').addEventListener('click', () => {
+    toggleInspect(false);
+    inspect.focus();
+  });
+  panel.querySelectorAll('[data-inspect-step]').forEach(button => {
+    button.addEventListener('click', () => {
+      selected = (selected + Number(button.dataset.inspectStep) + anchors.length) % anchors.length;
+      measure();
+    });
+  });
+  panel.querySelector('[data-inspect-copy]').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    try {
+      await navigator.clipboard.writeText(panel.querySelector('[data-inspect-code]').textContent);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Select CSS to copy';
+    }
+    setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+  });
 
   slider.addEventListener('input', () => setSplit(Number(slider.value)));
   divider.addEventListener('pointerdown', event => {
+    hero.classList.add('split-dragging');
     divider.setPointerCapture(event.pointerId);
     setSplit(event.clientX / hero.clientWidth * 100);
   });
+  divider.addEventListener('lostpointercapture', () => hero.classList.remove('split-dragging'));
   divider.addEventListener('pointermove', event => {
     if (divider.hasPointerCapture(event.pointerId)) setSplit(event.clientX / hero.clientWidth * 100);
   });
@@ -93,14 +147,19 @@ if (hero) {
     });
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') toggleInspect(false);
+    if (event.key === 'Escape' && hero.classList.contains('inspect')) {
+      toggleInspect(false);
+      inspect.focus();
+    }
   });
   measure();
   document.fonts.ready.then(measure);
   new ResizeObserver(measure).observe(hero);
   if (!reducedMotion.matches && !location.hash) {
     hero.classList.add('intro-frame');
-    introTimer = setTimeout(finishIntro, 3500);
+    measure();
+    introTimer = setTimeout(finishIntro, 4900);
+    reducedMotion.addEventListener('change', event => { if (event.matches) finishIntro(); });
   }
 }
 
@@ -122,7 +181,7 @@ if (gallery) {
     }
     if (previousTime && !dragStart && !gallery.matches(':hover, :focus-within')) {
       const width = gallery.querySelector('.wall-group').offsetWidth + 10;
-      scrollPosition = (scrollPosition + Math.min(time - previousTime, 40) * .045) % width;
+      scrollPosition = (scrollPosition + Math.min(time - previousTime, 40) * .050) % width;
       gallery.scrollLeft = scrollPosition;
     }
     previousTime = time;
@@ -131,16 +190,22 @@ if (gallery) {
 
   function updateMotion() {
     control.setAttribute('aria-pressed', String(paused));
+    document.querySelector('.home-main').classList.toggle('motion-paused', paused);
     control.textContent = paused ? '▶  Play motion' : 'Ⅱ  Pause motion';
     if (!frame && !paused && visible) frame = requestAnimationFrame(tick);
   }
 
+  reducedMotion.addEventListener('change', event => {
+    paused = event.matches;
+    updateMotion();
+  });
   control.addEventListener('click', () => {
     paused = !paused;
     updateMotion();
   });
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
+    control.classList.toggle('motion-visible', visible);
     updateMotion();
   }).observe(gallery);
   gallery.addEventListener('pointerdown', event => {
@@ -385,4 +450,27 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
     section.classList.add('waiting-for-viewport');
     reveal.observe(section);
   });
+}
+
+if (hero && 'IntersectionObserver' in window) {
+  const scenes = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      entry.target.classList.toggle('scene-visible', entry.isIntersecting);
+      if (entry.isIntersecting) entry.target.classList.remove('waiting-for-viewport');
+    }
+  }, { threshold: .15 });
+
+  document.querySelectorAll('.skill, .testimonials figure, .home-main .contact > *').forEach(element => {
+    if (!reducedMotion.matches && !element.matches('.skill')) {
+      element.classList.add('waiting-for-viewport');
+    }
+    scenes.observe(element);
+  });
+  const footerTitle = document.querySelector('.large-footer strong');
+  footerTitle.classList.add('footer-motion');
+  new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    footerTitle.classList.add('scene-visible');
+    observer.disconnect();
+  }).observe(document.querySelector('.footer-trigger'));
 }

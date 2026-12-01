@@ -32,3 +32,9 @@ Paired screenshots covered the major route templates and full-height homepage at
 - The case-study forms reproduce the public state and link to the original password workflow. They do not authenticate against the original site.
 - Tara uses a local scripted flow with a test code and no real booking integration. Lorem offers local text responses and optional browser speech playback. Live microphone transcription, generated layouts and the source's server-side voice and model services are absent.
 - The four concept prototypes use visually distinct interfaces and sample data. They cover the central interaction in each concept. Some secondary paths, assets, embedded media and research notes are omitted.
+
+## Homepage motion follow-up
+
+Timed desktop and mobile captures showed a staged startup. A dark grid draws in, a cursor traces the wireframe, the dark design fills in, then a horizontal edge travels down the page to expose the split view. The recreation now stages those phases over about five seconds. The inspection action opens an animated panel with measured layout, computed type values, layer navigation and CSS copying.
+
+The reference also runs separate demonstrations within the six skill tiles. The recreation now animates the tool fan, crossfades the four research charts, pans and clicks through the phone prototype, stages Tara’s typing and booking UI, cycles component variants, and previews code changes. The gallery moves at about 50 pixels per second with a pause control that follows its viewport visibility. Contact and footer reveals are triggered by scrolling. The demo frames use independently rendered artwork and their choreography approximates the original timing.
