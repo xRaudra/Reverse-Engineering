@@ -49,9 +49,19 @@ const skills = [
 ];
 const wall = ['phones','health','metrics','shop','service','portal','health','chat','service','phones','jira'];
 
+const toolLogos = [
+  ['Figma','figma-color'], ['Claude','claude'], ['Cursor','cursor'],
+  ['ChatGPT','chatgpt'], ['Framer','framer'], ['Gemini','googlegemini'],
+  ['Miro','miro'], ['NotebookLM','notebooklm'],
+];
+function toolImage([name, file]) {
+  return photo(`/media/sketches/tools/${file}.svg`,name,'tool-icon');
+}
 function skillScene(type) {
+  if (type === 'tools') return `<div class="tool-fan reference-tool-fan">${[[0,3,4],[1,5,6],[2,7]].map(indices => indices.map(index => toolLogos[index])).map(group => `<span>${group.map(toolImage).join('')}</span>`).join('')}</div>`;
+
   if (type === 'chart') return `<div class="research-cycle">${reference.charts.map(({src,alt}) => photo(src,alt,'reference-chart')).join('')}</div>`;
-  if (type === 'chat') return `<div class="chat-window skill-chat"><div class="chat-head"><i>T</i><div>Tara <small>AI booking assistant</small></div></div><div class="skill-chat-thread">
+  if (type === 'chat') return `<div class="chat-window skill-chat"><div class="chat-head">${photo('/media/sketches/work/hss-tara.jpg','','chat-avatar')}<div>Tara <small>AI booking assistant</small></div></div><div class="skill-chat-thread">
     <p class="skill-chat-user">I’d like to book a consultation.</p>
     <div class="skill-chat-typing" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="skill-chat-services"><p>I can help you choose a service.</p><span>Free Consultation</span><span>Hair System Service</span><span>Hair System Service + Color</span></div>
@@ -91,6 +101,16 @@ function home() {
     ${contact(true)}</main>${footer(true)}`;
 }
 
+const projectMarks = {
+  'hss-app': '/media/sketches/work/hss-app/app-icon.webp',
+  hss: '/media/sketches/work/hss-app/app-icon.webp',
+  microsoft: '/media/sketches/logos/microsoft-mark.svg',
+  'amn-healthcare': '/media/sketches/work/amn-mark.png',
+  '3-stripes': '/media/sketches/work/stripes/three-stripes.png',
+  adani: '/media/sketches/marks/adani.png',
+  neuron7: '/media/sketches/logos/neuron7.svg',
+  uniquefit: '/media/sketches/logos/uniquefit.png',
+};
 const previewVideos = {
   hss: '/media/case-studies/hss/service-questions.mp4',
   uniquefit: '/media/case-studies/uniquefit/videos/customization-dashboard-mobile-card.mp4',
@@ -99,7 +119,14 @@ function workPreview(project) {
   if (project.id === 'hss-app') return `<div class="work-phone-strip">${reference.workPhones.filter(Boolean).map(src => photo(src,'','project-phone')).join('')}</div>`;
   const src = reference.projectImages[project.id];
   const video = previewVideos[project.id];
+  if (project.id === 'hss') return `<div class="work-chat-preview">${photo('/media/sketches/work/hss-tara.jpg','','chat-avatar')}<video class="reference-work reference-phone" src="${video}" muted loop playsinline preload="metadata" aria-label="${escapeAttribute(project.subtitle)}"></video></div>`;
   if (video) return `<video class="reference-work reference-phone" src="${video}"${src ? ` poster="${src}"` : ''} muted loop playsinline preload="metadata" aria-label="${escapeAttribute(project.subtitle)}"></video>`;
+  if (project.id === 'microsoft') return `<div class="work-preview-pair">${photo(src,project.subtitle)}${photo('/media/sketches/work/wall/microsoft-request-help.webp','Surface request form')}</div>`;
+  if (project.id === 'amn-healthcare') return `<div class="work-amn-preview">${photo(src,project.subtitle,'reference-work reference-phone')}<div class="work-amn-scenes">${[
+    ['amn-bg-nurse.jpg','Passport welcome screen photo'], ['amn-jane.webp','Profile portrait'],
+    ['amn-job-1.webp','Job listing'], ['amn-job-2.webp','Job listing'], ['amn-upload.jpg','Credential upload preview'],
+  ].map(([file,alt]) => photo('/media/sketches/work/amn/'+file,alt)).join('')}</div></div>`;
+  if (project.id === '3-stripes') return photo('/media/sketches/work/stripes/jira-backlog.webp',project.subtitle,'reference-work');
   if (src) return photo(src,project.subtitle,`reference-work${['amn-healthcare','neuron7'].includes(project.id) ? ' reference-phone' : ''}`);
   return artwork(project.art);
 }
@@ -109,7 +136,7 @@ function work() {
     <li class="project">
       <a class="project-link" href="/${p.id}-case-study" aria-label="${p.name}, ${p.subtitle}">
         <div class="project-art ${p.art}"><span class="badge">${p.badge}</span><div class="project-scene">${workPreview(p)}</div></div>
-        <div class="project-caption"><b class="monogram ${p.art}">${p.name === 'Hair System Salons' ? 'HS' : p.name.slice(0,2)}</b><div><h2>${p.name}</h2><p>${p.subtitle}</p></div>${p.locked ? '<span class="on-request">On request</span>' : ''}</div>
+        <div class="project-caption"><span class="monogram project-mark">${photo(projectMarks[p.id])}</span><div><h2>${p.name}</h2><p>${p.subtitle}</p></div>${p.locked ? '<span class="on-request">On request</span>' : ''}</div>
       </a>
       ${['phones','chat','health','jira','fashion'].includes(p.art) ? '<button class="scene-toggle" aria-label="Pause preview motion" aria-pressed="false">Ⅱ</button>' : ''}
     </li>`).join('')}</ul><section class="work-end"><h2>Get in touch.</h2>${contacts()}</section></main>${footer()}`;
@@ -152,7 +179,7 @@ function about() {
     <section><h2>Skills &amp; tools</h2>
     ${tags('Design', ['Product &amp; interaction design','Prototyping','Design systems','Visual design','Accessibility','Information architecture','User flows &amp; wireframing','User research &amp; synthesis','Usability testing','Journey mapping','Conversational &amp; AI design','Storytelling &amp; presenting','Metrics &amp; A/B testing','Product strategy'])}
     ${tags('Code', ['Prototypes in code','HTML, CSS &amp; React','LLMs, AI agents &amp; evaluations'])}
-    ${tags('Tools', ['Figma','Adobe Creative Cloud','Claude','Cursor','GitHub'])}</section>
+    <h3>Tools</h3><div class="about-tool-logos">${[0,3,1,2,6].map(index => toolImage(toolLogos[index])).join('')}</div></section>
   </main>${footer()}`;
 }
 
@@ -168,12 +195,17 @@ function study(p) {
       : '';
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   const opening = p.id === 'uniquefit'
-    ? `<section class="fashion-open"><h1>${p.title}</h1><div><article><h2>Project overview</h2><p>${p.intro[0]}</p><h2>Client</h2><strong class="fashion-mark">Unique Fit</strong></article><article><h2>My role</h2><strong>${p.role}</strong><p>User research, information architecture, wireframing, visual design and usability testing.</p></article><article><h2>Duration</h2><p>${p.year}</p></article></div></section>`
+    ? `<section class="fashion-open"><h1>${p.title}</h1><div><article><h2>Project overview</h2><p>${p.intro[0]}</p><h2>Client</h2>${photo('/media/case-studies/uniquefit/client-logo.png','Unique Fit','fashion-mark')}</article><article><h2>My role</h2><strong>${p.role}</strong><p>User research, information architecture, wireframing, visual design and usability testing.</p></article><article><h2>Duration</h2><p>${p.year}</p></article></div></section>`
     : `<section class="study-open"><dl>${meta.filter(([,v]) => v).map(([key,value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl><div><h1>${p.title}</h1>${content?.intro?.length ? content.intro.join('') : p.intro.map(text => `<p>${text}</p>`).join('')}${appStore}${studyLinks}</div></section>`;
+  const extraPreview = p.id === '3-stripes'
+    ? `<figure class="reference-figure">${photo('/media/sketches/work/stripes/jira-backlog.webp','Jira backlog used in the project')}</figure>`
+    : '';
   const pauseChat = p.id === 'hss' ? '<button class="motion pill study-motion" data-study-motion aria-pressed="false">Ⅱ Pause motion</button>' : '';
-  const figure = `<figure class="study-art ${p.art}">${artwork(p.art)}</figure>`;
+  const figure = p.id === 'hss'
+    ? '<figure class="study-art chat"><video src="/media/case-studies/hss/booking-flow.mp4" poster="/media/sketches/work/posters/hss-booking-flow-at.jpg" controls playsinline preload="metadata" aria-label="Booking flow"></video></figure>'
+    : `<figure class="study-art ${p.art}">${artwork(p.art)}</figure>`;
   const locked = `<section class="locked ${p.art}"><div class="locked-art" aria-hidden="true">${artwork(p.art)}</div><form data-lock><span class="lock-label">LOCKED</span><h2>This case study is locked</h2><p>It is here for hiring teams, with a password shared on request.</p><label for="study-password">Password</label><div class="lock-field"><input id="study-password" type="password" required autocomplete="off"><button class="pill primary" type="submit">Unlock</button></div><p class="lock-message" role="status"></p><a href="mailto:${email}?subject=${encodeURIComponent('Password for the ' + p.name + ' case study')}">Ask for the password</a></form></section>`;
-  return `<main class="case-study" data-study="${p.id}">${opening}${p.locked ? article + locked : (content?.hasHero ? '' : figure) + pauseChat + article}<nav class="study-nav" aria-label="Case study navigation"><a class="pill primary" href="/${next.id}-case-study">Next: ${next.name} →</a><a class="pill" href="/work">All work</a></nav>${contact()}</main>${footer()}`;
+  return `<main class="case-study" data-study="${p.id}">${opening}${p.locked ? article + locked : (content?.hasHero ? '' : figure) + pauseChat + article + extraPreview}<nav class="study-nav" aria-label="Case study navigation"><a class="pill primary" href="/${next.id}-case-study">Next: ${next.name} →</a><a class="pill" href="/work">All work</a></nav>${contact()}</main>${footer()}`;
 }
 
 export const routes = {
@@ -188,5 +220,5 @@ export const routes = {
 };
 
 export function renderPage(route, page) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${page.title}</title><link rel="stylesheet" href="/styles.css"><script src="/interactions.js" defer></script></head><body>${route && !page.standalone ? header(route) : ''}${page.render()}</body></html>\n`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${page.title}</title><link rel="icon" href="/media/icon.png"><link rel="apple-touch-icon" href="/media/apple-icon.png"><link rel="stylesheet" href="/styles.css"><script src="/interactions.js" defer></script></head><body>${route && !page.standalone ? header(route) : ''}${page.render()}</body></html>\n`;
 }

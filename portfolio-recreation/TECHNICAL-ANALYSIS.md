@@ -62,3 +62,7 @@ The comparison covered Work, About, the eight project case studies and four conc
 ## Local content and media follow-up
 
 At the user's request, the build bundles public reference photographs, project stills, charts, videos, and article copy for replacement with the user's own material. The independent templates render that content from local files. The site has no links to the reference domain and fetches no files from it in the browser. Work previews play only when visible, and the Uniquefit article includes its three controlled video players. Proprietary product screenshots are presented as media. The live project interactions and protected case-study contents are outside this static recreation.
+
+## Public media audit
+
+The media pass checked the 22 reachable routes, including public prototypes, and scrolled through each page to trigger lazy-loaded assets. The bundle adds the original same-origin images and videos found in those pages, including original files behind image-optimization URLs. Media is served from `media/` without recompression. The build continues to use the recreation's interactive components, so a few original previews are presented as stills or controlled clips. Private and password-protected pages were outside the audit.

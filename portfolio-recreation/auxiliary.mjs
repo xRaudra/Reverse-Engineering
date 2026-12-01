@@ -4,7 +4,7 @@ export function demoPage() {
   return `<main class="demo-page"><h1 class="visually-hidden">Tara sandbox demo</h1>
     <a class="demo-back" href="/hss-case-study">←　Back to the case study</a>
     <div class="demo-chat" data-demo>
-      <div class="demo-head"><span class="demo-avatar" aria-hidden="true">T</span><div><strong>Tara</strong><small>AI booking assistant</small></div><button data-demo-login>Log in</button><button data-demo-close aria-label="Close chat">×</button></div>
+      <div class="demo-head"><img class="demo-avatar" src="/media/tara.png" alt=""><div><strong>Tara</strong><small>AI booking assistant</small></div><button data-demo-login>Log in</button><button data-demo-close aria-label="Close chat">×</button></div>
       <div class="demo-log" role="log" aria-live="polite">
         <p class="bubble">Hi, I'm Tara. I can help you book an appointment, or answer questions about the studio. What would you like to do?</p>
         <div class="demo-choices">${demoChoices.map(choice => `<button>${choice}</button>`).join('')}</div>

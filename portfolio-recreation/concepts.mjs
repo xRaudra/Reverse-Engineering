@@ -81,12 +81,22 @@ function prototypeControls(accent, step) {
   return '<label class="concept-check"><input type="checkbox"> Mark reviewed</label>';
 }
 
+const conceptLogos = {
+  violet: '/media/logos/amazon-quick-logo.svg',
+  green: '/media/logos/publix-wordmark.svg',
+  blue: '/media/images/indeed-match-check/indeed-logo.svg',
+  slate: '/media/logos/mate-wordmark.svg',
+};
+function conceptMedia(concept) {
+  if (concept.accent !== 'green') return '';
+  return `<figure class="reference-figure"><img src="/media/images/publix-the-trip/customer-journey.png" alt="Customer journey map" loading="lazy">${['attention','control','recovery'].map(name => `<video src="/media/images/publix-the-trip-v3/${name}-loop.mp4" aria-label="${name} prototype demo" controls playsinline preload="metadata"></video>`).join('')}</figure>`;
+}
 function conceptPage(concept) {
   return `<header class="concept-header"><a href="/">Rd.</a><nav><a href="/work">Work</a><a href="/resume">Resume</a></nav></header>
-    <main class="concept-page"><div class="concept-intro"><p>Independent concept by Dinesh Revunuru · Unaffiliated with ${concept.name}</p><strong class="concept-name ${concept.accent}">${concept.name}</strong>
+    <main class="concept-page"><div class="concept-intro"><p>Independent concept by Dinesh Revunuru · Unaffiliated with ${concept.name}</p><img class="concept-name concept-mark ${concept.accent}" src="${conceptLogos[concept.accent]}" alt="${concept.name}">
     <h1>${concept.title.join('<br>')}</h1>
     <div class="concept-meta"><div><b>What I did</b><p>${concept.role}</p></div><div><b>Built with</b><p>${concept.tools}</p></div><div><b>Quick link</b><p><a href="#prototype">Interactive prototype</a></p></div></div></div>
-    ${prototype(concept)}<div class="concept-copy reference-section">${writing[concept.route].join('')}</div></main>
+    ${prototype(concept)}<div class="concept-copy reference-section">${writing[concept.route].join('')}${conceptMedia(concept)}</div></main>
     <footer class="small-footer"><a href="/agents">For agents</a> · Independent recreation · Unaffiliated with ${concept.name}</footer>`;
 }
 
