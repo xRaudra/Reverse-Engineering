@@ -614,26 +614,26 @@ body { isolation: isolate; }
 
 /* The intro runs above the interactive, measured page. */
 .intro-sheet { display: none; }
-.hero.intro-frame .hero-controls, .hero.intro-frame .divider { animation: intro-controls 260ms 2090ms both; }
+.hero.intro-frame .hero-controls, .hero.intro-frame .divider { animation: intro-controls 500ms 4300ms both; }
 .hero.intro-frame .intro-sheet {
   display: block; position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: none;
   color: #f4f1ef; background: #1e1d1d;
   background-image: repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,#ffffff0a 0 1px,transparent 1px 24px);
-  animation: intro-peel 560ms 1810ms cubic-bezier(.65,0,.22,1) both;
+  animation: intro-peel 1000ms 3700ms cubic-bezier(.65,0,.22,1) both;
 }
 .intro-columns { position: absolute; inset: 0 var(--gutter); display: grid; grid-template-columns: repeat(12,1fr); gap: clamp(7px,1.66vw,24px); }
-.intro-columns i { background: #637ba414; transform-origin: top; animation: intro-column 440ms calc(190ms + var(--column) * 12ms) cubic-bezier(.22,1,.36,1) both; }
-.intro-ink { position: absolute; inset: 0; animation: intro-text 320ms 1440ms both; }
+.intro-columns i { background: #637ba414; transform-origin: top; animation: intro-column 710ms calc(460ms + var(--column) * 22ms) cubic-bezier(.22,1,.36,1) both; }
+.intro-ink { position: absolute; inset: 0; animation: intro-text 530ms 2980ms both; }
 .intro-ink .identity span, .intro-ink .hero-content p { color: #e5e2e1; }
 .intro-ink .pill, .intro-ink .social b { color: white; background: #ffffff16; box-shadow: inset 0 0 0 1px #ffffff35; }
-.intro-box { position: absolute; border: 1px solid #ffffff48; border-radius: 2px; background: repeating-linear-gradient(135deg,transparent 0 3px,#fff1 3px 4px); animation: intro-sketch 950ms var(--draw-delay) both; }
+.intro-box { position: absolute; border: 1px solid #ffffff48; border-radius: 2px; background: repeating-linear-gradient(135deg,transparent 0 3px,#fff1 3px 4px); animation: intro-sketch 2100ms var(--draw-delay) both; }
 .intro-box[data-wire^="BUTTON"] { border-radius: 100px; }
 .intro-box::before { content: attr(data-wire); position: absolute; left: 0; bottom: calc(100% + 6px); background: var(--blue); color: white; padding: 2px 4px; font: 700 10px monospace; }
-.intro-pointer { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 4px; animation: intro-pointer 1660ms 300ms cubic-bezier(.45,0,.3,1) both; }
+.intro-pointer { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 4px; animation: intro-pointer 3150ms 780ms cubic-bezier(.45,0,.3,1) both; }
 .intro-pointer svg { width: 16px; height: 22px; filter: drop-shadow(0 1px 2px #0008); }
 .intro-pointer b { margin-top: 13px; display: inline-block; color: #222; background: white; padding: 3px 7px; border-radius: 100px; font-size: 12px; }
 .intro-caption { position: absolute; bottom: 12px; left: 28px; font: 11px monospace; color: #aaa; }
-.intro-edge { position: absolute; inset: 0 0 auto; height: 3px; background: #f7f8fa; box-shadow: 0 1px 16px 7px #f7f8fa8f; animation: intro-edge 560ms 1810ms cubic-bezier(.65,0,.22,1) both; }
+.intro-edge { position: absolute; inset: 0 0 auto; height: 3px; background: #f7f8fa; box-shadow: 0 1px 16px 7px #f7f8fa8f; animation: intro-edge 1000ms 3700ms cubic-bezier(.65,0,.22,1) both; }
 .hero .design-overlay { transition: clip-path 480ms cubic-bezier(.22,1,.36,1); }
 .hero .divider { transition: left 480ms cubic-bezier(.22,1,.36,1); }
 .hero.split-dragging :is(.divider,.design-overlay), .hero.intro-frame .design-overlay { transition: none; }

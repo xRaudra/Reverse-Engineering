@@ -76,7 +76,7 @@ if (hero) {
       introBoxes.replaceChildren(...[...overlay.children].map((box, index) => {
         const copy = box.cloneNode(false);
         copy.className = 'intro-box';
-        copy.style.setProperty('--draw-delay', `${630 + index * 55}ms`);
+        copy.style.setProperty('--draw-delay', `${1500 + index * 108}ms`);
         return copy;
       }));
       intro.querySelector('.intro-caption').textContent = `HOME — ${hero.clientWidth} × ${hero.clientHeight}`;
@@ -401,7 +401,7 @@ background: ${color};`,
   if (shouldPlayIntro) {
     hero.classList.add('intro-frame');
     measure();
-    introTimer = setTimeout(finishIntro, 2390);
+    introTimer = setTimeout(finishIntro, 4900);
     reducedMotion.addEventListener('change', event => { if (event.matches) finishIntro(); });
   }
 }
