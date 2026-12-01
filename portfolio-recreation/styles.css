@@ -612,6 +612,17 @@ body { isolation: isolate; }
 .tool-fan > span:nth-child(2)::after { content: ''; width: 96px; height: 96px; background: white; clip-path: polygon(48% 0,52% 0,54% 34%,72% 5%,77% 8%,65% 39%,95% 22%,98% 27%,71% 45%,100% 46%,100% 52%,70% 55%,96% 73%,93% 78%,64% 64%,77% 94%,72% 97%,54% 70%,52% 100%,47% 100%,44% 70%,26% 96%,21% 93%,35% 64%,5% 78%,2% 73%,30% 55%,0 52%,0 47%,30% 44%,2% 26%,5% 22%,35% 38%,22% 7%,27% 4%,45% 34%); }
 .contact h2 { text-wrap: balance; }
 
+@property --intro-approach {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --intro-draw {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 /* The intro runs above the interactive, measured page. */
 .intro-sheet { display: none; }
 .hero.intro-frame .hero-controls, .hero.intro-frame .divider { animation: intro-controls 500ms 4300ms both; }
@@ -619,7 +630,9 @@ body { isolation: isolate; }
   display: block; position: absolute; z-index: 4; inset: 0; overflow: hidden; pointer-events: none;
   color: #f4f1ef; background: #1e1d1d;
   background-image: repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,#ffffff0a 0 1px,transparent 1px 24px);
-  animation: intro-peel 1000ms 3700ms cubic-bezier(.65,0,.22,1) both;
+  animation: intro-peel 1000ms 3700ms cubic-bezier(.65,0,.22,1) both,
+    intro-approach 920ms 540ms ease-in-out both,
+    intro-draw 1740ms 1460ms cubic-bezier(.33,.08,.55,1) both;
 }
 .intro-columns { position: absolute; inset: 0 var(--gutter); display: grid; grid-template-columns: repeat(12,1fr); gap: clamp(7px,1.66vw,24px); }
 .intro-columns i { background: #637ba414; transform-origin: top; animation: intro-column 710ms calc(460ms + var(--column) * 22ms) cubic-bezier(.22,1,.36,1) both; }
@@ -627,9 +640,17 @@ body { isolation: isolate; }
 .intro-ink .identity span, .intro-ink .hero-content p { color: #e5e2e1; }
 .intro-ink .pill, .intro-ink .social b { color: white; background: #ffffff16; box-shadow: inset 0 0 0 1px #ffffff35; }
 .intro-box { position: absolute; border: 1px solid #ffffff48; border-radius: 2px; background: repeating-linear-gradient(135deg,transparent 0 3px,#fff1 3px 4px); animation: intro-sketch 2100ms var(--draw-delay) both; }
+.intro-boxes .intro-box[data-wire="H1"] {
+  width: calc(var(--intro-title-width) * var(--intro-draw));
+  height: calc(var(--intro-title-height) * var(--intro-draw));
+  animation: intro-h1-visible 1ms 1460ms both;
+}
 .intro-box[data-wire^="BUTTON"] { border-radius: 100px; }
 .intro-box::before { content: attr(data-wire); position: absolute; left: 0; bottom: calc(100% + 6px); background: var(--blue); color: white; padding: 2px 4px; font: 700 10px monospace; }
-.intro-pointer { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 4px; animation: intro-pointer 3880ms 220ms cubic-bezier(.42,0,.45,1) both; }
+.intro-pointer { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 4px; transform: translate(
+  calc(-20px + (var(--intro-title-x) + 20px) * var(--intro-approach) + var(--intro-title-width) * var(--intro-draw) - 2px),
+  calc(var(--intro-title-y) - 1.5px + var(--intro-title-height) * var(--intro-draw))
+); animation: intro-pointer 3460ms 540ms linear both; }
 .intro-pointer svg { width: 16px; height: 22px; filter: drop-shadow(0 1px 2px #0008); }
 .intro-pointer b { margin-top: 13px; display: inline-block; color: #222; background: white; padding: 3px 7px; border-radius: 100px; font-size: 12px; }
 .intro-caption { position: absolute; bottom: 12px; left: 28px; font: 11px monospace; color: #aaa; }
@@ -640,15 +661,10 @@ body { isolation: isolate; }
 @keyframes intro-column { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes intro-sketch { 0% { opacity: 0; clip-path: inset(-25px 100% 0 0); } 12%, 60% { opacity: 1; clip-path: inset(-25px 0 0 0); } 82%, 100% { opacity: .25; background: transparent; } }
 @keyframes intro-text { from { opacity: 0; } to { opacity: 1; } }
-@keyframes intro-pointer {
-  0% { opacity: 0; transform: translate(var(--step-0)); }
-  10% { opacity: 1; transform: translate(var(--step-0)); }
-  34% { transform: translate(var(--step-1)); }
-  62% { transform: translate(var(--step-2)); }
-  80% { transform: translate(var(--step-3)); }
-  94% { opacity: 1; transform: translate(var(--step-4)); }
-  100% { opacity: 0; transform: translate(var(--step-4)); }
-}
+@keyframes intro-approach { from { --intro-approach: 0; } to { --intro-approach: 1; } }
+@keyframes intro-draw { from { --intro-draw: 0; } to { --intro-draw: 1; } }
+@keyframes intro-h1-visible { from { opacity: 0; } to { opacity: 1; } }
+@keyframes intro-pointer { 0%,100% { opacity: 0; } 8%,83% { opacity: 1; } }
 @keyframes intro-peel { from { clip-path: inset(0); } to { clip-path: inset(100% 0 0); } }
 @keyframes intro-edge { 0% { opacity: 0; top: 0; } 15%, 84% { opacity: 1; } 100% { opacity: 0; top: 100%; } }
 @keyframes intro-controls { from { opacity: 0; } to { opacity: 1; } }
