@@ -42,3 +42,9 @@ The reference also runs separate demonstrations within the six skill tiles. The 
 ## Pointer and footer follow-up
 
 The hero divider follows mouse movement across the canvas and recenters at the header or when the mouse leaves. Its controls move along with it, and opening the inspector holds the divider at the design edge. The footer uses separately rendered glyphs, magnifies the letters near the pointer, and redistributes spacing to keep the letter under the pointer anchored. The footer effect respects reduced motion, and the hero retains touch and keyboard controls. The footer credit identifies the recreation.
+
+## Laptop geometry and hero controls
+
+Browser measurements of the homepage at 1280×720, 1366×768, 1440×900, 1920×1080, and 2560×1440 showed the heading growing with both viewport dimensions, capping at 200px and moving downward on taller screens. The recreation matches the measured heading size, position and bounds and uses the centered content rail for the homepage sections.
+
+The reference bundle updates the mask and divider together from pointer coordinates and uses a separate tween for button actions and recentering. The recreation writes the same unrounded position to the mask, divider and controls without a transition during pointer tracking. It eases the button and recenter actions. The reference exposes all of the design layer with its Design file button and opens the inspector from a separate control. At the user's request the recreation opens the inspector from either control. Live page shows the original live-layer view with its overlay fully retracted. Escape returns to the previous divider position.

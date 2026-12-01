@@ -10,6 +10,8 @@ if (hero) {
   const layerNames = ['Name', 'Work link', 'About link', 'LinkedIn icon', 'Heading / Display', 'Description', 'Primary button', 'Secondary button'];
   const anchors = [...hero.querySelectorAll('.identity, nav a, [data-measure]')];
   let inspectionReturnSplit = 50;
+  let split = 50;
+  let touchDrag;
   const intro = hero.querySelector('.intro-sheet');
   const introBoxes = intro.querySelector('.intro-boxes');
   intro.querySelector('.intro-ink').replaceChildren(
@@ -28,8 +30,11 @@ if (hero) {
 
   function setSplit(value) {
     finishIntro();
-    slider.value = Math.round(Math.max(0, Math.min(100, value)));
-    hero.style.setProperty('--split', slider.value + '%');
+    split = Math.max(0, Math.min(100, value));
+    const rounded = Math.round(split);
+    if (Number(slider.value) !== rounded) slider.value = rounded;
+    hero.style.setProperty('--split', split + '%');
+    hero.classList.toggle('live-edge', split < .5);
   }
 
   function measure() {
@@ -88,10 +93,12 @@ line-height: ${style.lineHeight};`;
   function toggleInspect(enabled) {
     finishIntro();
     if (enabled === hero.classList.contains('inspect')) return;
-    if (enabled) inspectionReturnSplit = Number(slider.value);
+    hero.classList.remove('split-following');
+    if (enabled) inspectionReturnSplit = split;
     hero.classList.toggle('inspect', enabled);
     panel.inert = !enabled;
     inspect.setAttribute('aria-pressed', String(enabled));
+    slider.disabled = enabled;
     inspect.textContent = enabled ? 'Exit inspect' : 'Click to inspect';
     setSplit(enabled ? 100 : inspectionReturnSplit);
   }
@@ -117,17 +124,22 @@ line-height: ${style.lineHeight};`;
     setTimeout(() => { button.textContent = 'Copy'; }, 1500);
   });
 
+  function setFromPointer(event) {
+    const rect = hero.getBoundingClientRect();
+    setSplit((event.clientX - rect.left) / rect.width * 100);
+  }
+
   function followPointer(event) {
     if (event.pointerType !== 'mouse' || hero.matches('.intro-frame, .inspect, .split-dragging')) return;
     if (event.target.closest('.site-header')) {
+      hero.classList.remove('split-following');
       setSplit(50);
       return;
     }
     const controls = inspect.getBoundingClientRect();
     if (event.clientY >= controls.top - 12 && event.clientY <= controls.bottom + 12) return;
-    const rect = hero.getBoundingClientRect();
     hero.classList.add('split-following');
-    setSplit((event.clientX - rect.left) / rect.width * 100);
+    setFromPointer(event);
   }
 
   hero.addEventListener('pointermove', followPointer);
@@ -141,22 +153,43 @@ line-height: ${style.lineHeight};`;
     hero.classList.remove('split-following');
   });
 
-  slider.addEventListener('input', () => setSplit(Number(slider.value)));
+  slider.addEventListener('input', () => {
+    hero.classList.remove('split-following');
+    if (!hero.classList.contains('inspect')) setSplit(Number(slider.value));
+  });
   divider.addEventListener('pointerdown', event => {
     hero.classList.add('split-dragging');
     divider.setPointerCapture(event.pointerId);
-    setSplit(event.clientX / hero.clientWidth * 100);
+    setFromPointer(event);
   });
   divider.addEventListener('lostpointercapture', () => hero.classList.remove('split-dragging'));
   divider.addEventListener('pointermove', event => {
-    if (divider.hasPointerCapture(event.pointerId)) setSplit(event.clientX / hero.clientWidth * 100);
+    if (divider.hasPointerCapture(event.pointerId)) setFromPointer(event);
   });
-  hero.querySelector('[data-side="design"]').addEventListener('click', () => setSplit(100));
+  hero.querySelector('[data-side="design"]').addEventListener('click', () => toggleInspect(true));
   hero.querySelector('[data-side="live"]').addEventListener('click', () => {
     toggleInspect(false);
+    hero.classList.remove('split-following');
     setSplit(0);
   });
-  inspect.addEventListener('click', () => toggleInspect(!hero.classList.contains('inspect')));
+  inspect.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' || hero.classList.contains('inspect')) return;
+    touchDrag = { id: event.pointerId, x: event.clientX, moved: false };
+    inspect.setPointerCapture(event.pointerId);
+  });
+  inspect.addEventListener('pointermove', event => {
+    if (touchDrag?.id !== event.pointerId || (!touchDrag.moved && Math.abs(event.clientX - touchDrag.x) < 6)) return;
+    touchDrag.moved = true;
+    hero.classList.add('split-dragging');
+    setFromPointer(event);
+  });
+  inspect.addEventListener('pointercancel', () => { touchDrag = undefined; });
+  inspect.addEventListener('lostpointercapture', () => hero.classList.remove('split-dragging'));
+  inspect.addEventListener('click', () => {
+    const dragged = touchDrag?.moved;
+    touchDrag = undefined;
+    if (!dragged) toggleInspect(!hero.classList.contains('inspect'));
+  });
   anchors.forEach((anchor, index) => {
     anchor.addEventListener('click', event => {
       if (!hero.classList.contains('inspect')) return;
