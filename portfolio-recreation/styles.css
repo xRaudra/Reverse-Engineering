@@ -74,8 +74,9 @@ hr { border: 0; border-top: 1px solid #0002; margin: 10px 0; }
 .measure.active::before { background: var(--blue); }
 .measure.active::after { content: attr(data-size); position: absolute; left: 45%; top: calc(100% + 8px); color: white; background: var(--blue); border-radius: 4px; padding: 2px 6px; font: 600 11px/1.2 system-ui; white-space: nowrap; }
 .dimensions { position: absolute; bottom: 12px; left: 28px; font: 11px monospace; color: #777; }
-.divider { position: absolute; top: 0; bottom: 0; left: var(--split); width: 2px; background: var(--blue); cursor: ew-resize; touch-action: none; }
-.divider::after { content: ''; position: absolute; inset: 0 -12px; }
+.divider { position: absolute; top: 0; bottom: 0; left: var(--split); width: 2px; background: var(--blue); pointer-events: none; }
+.hero { touch-action: pan-y pinch-zoom; }
+.hero.split-dragging { cursor: ew-resize; user-select: none; }
 .hero-controls { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .hero-controls button { border: 0; padding: 8px 11px; border-radius: 11px; color: white; background: #1d1b1b9e; letter-spacing: -.02em; }
 .hero-controls [data-side=design] { background: var(--blue); }

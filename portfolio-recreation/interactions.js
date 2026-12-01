@@ -13,6 +13,7 @@ if (hero) {
   let inspectionReturnSplit = 50;
   let split = 50;
   let touchDrag;
+  let dividerGesture;
   const intro = hero.querySelector('.intro-sheet');
   const introBoxes = intro.querySelector('.intro-boxes');
   intro.querySelector('.intro-ink').replaceChildren(
@@ -338,17 +339,32 @@ background: ${color};`,
     hero.classList.remove('split-following');
     if (!hero.classList.contains('inspect')) setSplit(Number(slider.value));
   });
-  divider.addEventListener('pointerdown', event => {
-    if (overHeader(event)) return;
+  hero.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || overHeader(event) || hero.matches('.intro-frame, .inspect, .live-edge')) return;
+    if (event.target.closest('a, button, input, .inspect-panel')) return;
+    const bounds = divider.getBoundingClientRect();
+    if (Math.abs(event.clientX - bounds.left - bounds.width / 2) > 13) return;
+    event.preventDefault();
+    dividerGesture = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
     hero.classList.add('split-dragging');
-    divider.setPointerCapture(event.pointerId);
-    setFromPointer(event);
+    hero.setPointerCapture(event.pointerId);
   });
-  divider.addEventListener('lostpointercapture', () => hero.classList.remove('split-dragging'));
-  divider.addEventListener('pointermove', event => {
-    if (!divider.hasPointerCapture(event.pointerId)) return;
+  hero.addEventListener('pointermove', event => {
+    if (dividerGesture?.id !== event.pointerId) return;
+    const distance = Math.hypot(event.clientX - dividerGesture.x, event.clientY - dividerGesture.y);
+    if (distance >= 6) dividerGesture.moved = true;
+    if (!dividerGesture.moved) return;
     if (overHeader(event)) centerForNavigation();
     else setFromPointer(event);
+  });
+  hero.addEventListener('pointerup', event => {
+    if (dividerGesture?.id !== event.pointerId) return;
+    if (!dividerGesture.moved && !overHeader(event)) toggleInspect(true);
+  });
+  hero.addEventListener('lostpointercapture', event => {
+    if (dividerGesture?.id !== event.pointerId) return;
+    dividerGesture = undefined;
+    hero.classList.remove('split-dragging');
   });
   hero.querySelector('[data-side="design"]').addEventListener('click', () => toggleInspect(true));
   hero.querySelector('[data-side="live"]').addEventListener('click', () => {
