@@ -279,11 +279,17 @@ background: ${color};`,
     setSplit((event.clientX - rect.left) / rect.width * 100);
   }
 
+  const headerControls = '.site-header nav, .site-header .identity';
+
+  function centerForNavigation() {
+    hero.classList.add('split-following');
+    setSplit(50);
+  }
+
   function followPointer(event) {
     if (event.pointerType !== 'mouse' || hero.matches('.intro-frame, .inspect, .split-dragging')) return;
-    if (event.target.closest('.site-header nav, .site-header .identity')) {
-      hero.classList.remove('split-following');
-      setSplit(50);
+    if (event.target.closest(headerControls)) {
+      centerForNavigation();
       return;
     }
     const controls = inspect.getBoundingClientRect();
@@ -293,6 +299,11 @@ background: ${color};`,
   }
 
   hero.addEventListener('pointermove', followPointer);
+  hero.addEventListener('focusin', event => {
+    if (!hero.matches('.inspect, .split-dragging') && event.target.matches(':focus-visible') && event.target.closest(headerControls)) {
+      centerForNavigation();
+    }
+  });
   hero.addEventListener('pointerleave', event => {
     if (event.pointerType !== 'mouse' || hero.matches('.intro-frame, .inspect, .split-dragging')) return;
     hero.classList.remove('split-following');
