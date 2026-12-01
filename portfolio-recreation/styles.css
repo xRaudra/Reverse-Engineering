@@ -376,6 +376,7 @@ body { isolation: isolate; }
 .design-grid { background: #dce2ef45; }
 .design-grid::before { background: repeating-linear-gradient(90deg,#ee77771b 0 calc((100% - 264px)/12),transparent calc((100% - 264px)/12) calc((100% + 24px)/12)); }
 .measure-pill { color: transparent; font-size: 0; }
+.hero:not(.inspect) .measure-pill[data-wire="BUTTON 02"]::before { left: auto; right: -31px; }
 .measure-pill[data-wire="BUTTON 01"] { display: grid; place-items: center; font-size: 16px; color: #333843; border-radius: 50px; background: repeating-linear-gradient(135deg,#f6e9e8 0 5px,#c8c8cf 5px 6px); }
 .ruler { position: absolute; top: 0; left: 0; color: #777; font: 10px/1 monospace; }
 .ruler i { position: absolute; font-style: normal; }
