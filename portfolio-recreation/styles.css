@@ -629,7 +629,7 @@ body { isolation: isolate; }
 .intro-box { position: absolute; border: 1px solid #ffffff48; border-radius: 2px; background: repeating-linear-gradient(135deg,transparent 0 3px,#fff1 3px 4px); animation: intro-sketch 2100ms var(--draw-delay) both; }
 .intro-box[data-wire^="BUTTON"] { border-radius: 100px; }
 .intro-box::before { content: attr(data-wire); position: absolute; left: 0; bottom: calc(100% + 6px); background: var(--blue); color: white; padding: 2px 4px; font: 700 10px monospace; }
-.intro-pointer { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 4px; animation: intro-pointer 3150ms 780ms cubic-bezier(.45,0,.3,1) both; }
+.intro-pointer { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 4px; animation: intro-pointer 3880ms 220ms cubic-bezier(.42,0,.45,1) both; }
 .intro-pointer svg { width: 16px; height: 22px; filter: drop-shadow(0 1px 2px #0008); }
 .intro-pointer b { margin-top: 13px; display: inline-block; color: #222; background: white; padding: 3px 7px; border-radius: 100px; font-size: 12px; }
 .intro-caption { position: absolute; bottom: 12px; left: 28px; font: 11px monospace; color: #aaa; }
@@ -641,12 +641,13 @@ body { isolation: isolate; }
 @keyframes intro-sketch { 0% { opacity: 0; clip-path: inset(-25px 100% 0 0); } 12%, 60% { opacity: 1; clip-path: inset(-25px 0 0 0); } 82%, 100% { opacity: .25; background: transparent; } }
 @keyframes intro-text { from { opacity: 0; } to { opacity: 1; } }
 @keyframes intro-pointer {
-  0% { opacity: 0; transform: translate(14vw, 87svh); }
-  16% { opacity: 1; transform: translate(9vw, 8svh); }
-  43% { transform: translate(33vw, 25svh); }
-  63% { transform: translate(76vw, 59svh); }
-  82% { opacity: 1; transform: translate(54vw, 83svh); }
-  100% { opacity: 0; transform: translate(66vw, 92svh); }
+  0% { opacity: 0; transform: translate(var(--step-0)); }
+  10% { opacity: 1; transform: translate(var(--step-0)); }
+  34% { transform: translate(var(--step-1)); }
+  62% { transform: translate(var(--step-2)); }
+  80% { transform: translate(var(--step-3)); }
+  94% { opacity: 1; transform: translate(var(--step-4)); }
+  100% { opacity: 0; transform: translate(var(--step-4)); }
 }
 @keyframes intro-peel { from { clip-path: inset(0); } to { clip-path: inset(100% 0 0); } }
 @keyframes intro-edge { 0% { opacity: 0; top: 0; } 15%, 84% { opacity: 1; } 100% { opacity: 0; top: 100%; } }

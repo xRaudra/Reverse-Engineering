@@ -73,12 +73,32 @@ if (hero) {
       return box;
     }));
     if (hero.classList.contains('intro-frame')) {
-      introBoxes.replaceChildren(...[...overlay.children].map((box, index) => {
-        const copy = box.cloneNode(false);
-        copy.className = 'intro-box';
-        copy.style.setProperty('--draw-delay', `${1500 + index * 108}ms`);
-        return copy;
-      }));
+      if (!introBoxes.childElementCount) {
+        introBoxes.replaceChildren(...geometry.map((_, index) => {
+          const box = document.createElement('span');
+          box.className = 'intro-box';
+          box.dataset.wire = captions[index];
+          box.style.setProperty('--draw-delay', `${1500 + index * 108}ms`);
+          return box;
+        }));
+      }
+      geometry.forEach(({ x, y, width, height }, index) => {
+        Object.assign(introBoxes.children[index].style, {
+          left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px',
+        });
+      });
+      const cursor = intro.querySelector('.intro-pointer');
+      const [name, , , , title, body, button] = geometry;
+      const points = [
+        [name.x, name.y + name.height + 12],
+        [title.x + title.width * .15, title.y + 8],
+        [title.x + title.width * .72, title.y + title.height * .55],
+        [body.x + body.width * .68, body.y + body.height],
+        [button.x + button.width, button.y + button.height + 8],
+      ];
+      points.forEach(([x, y], index) => {
+        cursor.style.setProperty(`--step-${index}`, `${x}px, ${y}px`);
+      });
       intro.querySelector('.intro-caption').textContent = `HOME — ${hero.clientWidth} × ${hero.clientHeight}`;
     }
     for (const [axis, size] of [['x', hero.clientWidth], ['y', hero.clientHeight]]) {
@@ -389,15 +409,9 @@ background: ${color};`,
   measure();
   document.fonts.ready.then(measure);
   new ResizeObserver(measure).observe(hero);
-  let shouldPlayIntro = !reducedMotion.matches && !location.hash;
-  if (shouldPlayIntro) {
-    try {
-      shouldPlayIntro = sessionStorage.getItem('portfolio-intro-seen') !== '1';
-      sessionStorage.setItem('portfolio-intro-seen', '1');
-    } catch {
-      // A browser with storage disabled can still play the intro.
-    }
-  }
+  const navigation = performance.getEntriesByType('navigation')[0];
+  const internalArrival = document.referrer.startsWith(location.origin + '/') && navigation?.type !== 'reload';
+  const shouldPlayIntro = !reducedMotion.matches && !location.hash && !internalArrival;
   if (shouldPlayIntro) {
     hero.classList.add('intro-frame');
     measure();
