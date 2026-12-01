@@ -279,7 +279,12 @@ background: ${color};`,
     setSplit((event.clientX - rect.left) / rect.width * 100);
   }
 
-  const headerControls = '.site-header nav, .site-header .identity';
+  const header = hero.querySelector('.site-header');
+
+  function overHeader(event) {
+    const bounds = header.getBoundingClientRect();
+    return event.clientY >= bounds.top && event.clientY < bounds.bottom;
+  }
 
   function centerForNavigation() {
     hero.classList.add('split-following');
@@ -288,7 +293,7 @@ background: ${color};`,
 
   function followPointer(event) {
     if (event.pointerType !== 'mouse' || hero.matches('.intro-frame, .inspect, .split-dragging')) return;
-    if (event.target.closest(headerControls)) {
+    if (overHeader(event)) {
       centerForNavigation();
       return;
     }
@@ -300,7 +305,7 @@ background: ${color};`,
 
   hero.addEventListener('pointermove', followPointer);
   hero.addEventListener('focusin', event => {
-    if (!hero.matches('.inspect, .split-dragging') && event.target.matches(':focus-visible') && event.target.closest(headerControls)) {
+    if (!hero.matches('.inspect, .split-dragging') && event.target.matches(':focus-visible') && header.contains(event.target)) {
       centerForNavigation();
     }
   });
@@ -314,13 +319,16 @@ background: ${color};`,
     if (!hero.classList.contains('inspect')) setSplit(Number(slider.value));
   });
   divider.addEventListener('pointerdown', event => {
+    if (overHeader(event)) return;
     hero.classList.add('split-dragging');
     divider.setPointerCapture(event.pointerId);
     setFromPointer(event);
   });
   divider.addEventListener('lostpointercapture', () => hero.classList.remove('split-dragging'));
   divider.addEventListener('pointermove', event => {
-    if (divider.hasPointerCapture(event.pointerId)) setFromPointer(event);
+    if (!divider.hasPointerCapture(event.pointerId)) return;
+    if (overHeader(event)) centerForNavigation();
+    else setFromPointer(event);
   });
   hero.querySelector('[data-side="design"]').addEventListener('click', () => toggleInspect(true));
   hero.querySelector('[data-side="live"]').addEventListener('click', () => {
