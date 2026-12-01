@@ -91,6 +91,14 @@ if (hero) {
       for (const [name, value] of Object.entries(title)) {
         intro.style.setProperty(`--intro-title-${name}`, value + 'px');
       }
+      const body = geometry[5];
+      const button = geometry[6];
+      const titleBottom = title.y + title.height;
+      const introDistances = [];
+      spacing('horizontal', title.x, titleBottom + 8, title.width, introDistances);
+      spacing('vertical', Math.max(24, body.x - 18), titleBottom, body.y - titleBottom, introDistances);
+      spacing('vertical', Math.max(24, button.x - 14), button.y, button.height, introDistances);
+      intro.querySelector('.intro-dimensions').replaceChildren(...introDistances);
       intro.querySelector('.intro-caption').textContent = `HOME — ${hero.clientWidth} × ${hero.clientHeight}`;
     }
     for (const [axis, size] of [['x', hero.clientWidth], ['y', hero.clientHeight]]) {
