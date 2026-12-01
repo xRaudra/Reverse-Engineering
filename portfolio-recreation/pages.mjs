@@ -1,7 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { conceptRoutes } from './concepts.mjs';
 import { agentsPage, demoPage, loremPage } from './auxiliary.mjs';
 import { artwork } from './art.mjs';
 import { projects } from './projects.mjs';
+
+const reference = JSON.parse(readFileSync(new URL('./reference-content.json', import.meta.url), 'utf8'));
+const escapeAttribute = (value) => value.replace(/[&"<>]/g, char => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;', '>': '&gt;' })[char]);
+function photo(src, alt = '', className = '') {
+  return `<img class="${className}" src="${escapeAttribute(src)}" alt="${escapeAttribute(alt)}" loading="lazy" decoding="async">`;
+}
 
 const linkedIn = 'https://www.linkedin.com/in/dinesh-revunuru/';
 const resume = 'https://drive.google.com/file/d/1q-3PVLEd53O4HyJSeXAfk6OX-iIfHAIe/view';
@@ -26,8 +33,8 @@ function contact(homepage = false) {
 }
 
 function footer(large = false) {
-  const credit = `Independent recreation of <a href="https://dineshrevunuru.com/"${external}>Dinesh Revunuru’s portfolio</a>`;
-  if (!large) return `<footer class="small-footer">${credit}. Unaffiliated with the designer.</footer>`;
+  const credit = 'Independent portfolio recreation';
+  if (!large) return `<footer class="small-footer">${credit}</footer>`;
   return `<footer class="large-footer"><p class="footer-credit">${credit}</p><p class="footer-wordmark" aria-hidden="true">${Array.from('Designerrr', (letter, index) => `<b${index >= 7 ? ' class="loose"' : ''}>${letter}</b>`).join('')}</p></footer>`;
 }
 
@@ -43,12 +50,7 @@ const skills = [
 const wall = ['phones','health','metrics','shop','service','portal','health','chat','service','phones','jira'];
 
 function skillScene(type) {
-  if (type === 'chart') return `<div class="research-cycle" role="img" aria-label="Four survey charts on age, returns, purchasing priorities and where respondents buy clothes">
-    ${artwork(type)}
-    <div class="research-chart research-alt"><b>Why users returned clothes they purchased online</b><div class="research-pie returns"></div><small>Size and fit · 52%　 Looks different · 27.2%</small></div>
-    <div class="research-chart research-alt"><b>What matters when users purchase clothes</b><div class="research-horizontal">${[['Quality',46.8],['Price',83.3],['Color',12.5],['Size &amp; fit',72.6],['Style',44.3]].map(([label,value])=>`<span>${label}<i style="--bar:${value}%"></i></span>`).join('')}</div></div>
-    <div class="research-chart research-alt"><b>Where people purchase clothes most often</b><div class="research-pie purchase"></div><small>Online · 65%　 Store · 34%</small></div>
-  </div>`;
+  if (type === 'chart') return `<div class="research-cycle">${reference.charts.map(({src,alt}) => photo(src,alt,'reference-chart')).join('')}</div>`;
   if (type === 'chat') return `<div class="chat-window skill-chat"><div class="chat-head"><i>T</i><div>Tara <small>AI booking assistant</small></div></div><div class="skill-chat-thread">
     <p class="skill-chat-user">I’d like to book a consultation.</p>
     <div class="skill-chat-typing" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -79,9 +81,9 @@ function home() {
     </aside>
     <input class="split-input" type="range" min="0" max="100" value="50" aria-label="Design file and live page comparison">
   </div><main class="home-main">
-    <section class="teams"><p>Teams I’ve designed for</p><div class="teams-row"><span>▦ Microsoft</span><span>IBM</span><span>adani</span><span>✧ AMN</span><span>◈ Neuron7.ai</span></div></section>
+    <section class="teams"><p>Teams I’ve designed for</p><div class="teams-row">${reference.logos.map(({src,alt}) => photo(src,alt,'team-logo')).join('')}</div></section>
     <section class="selected" id="work"><div class="section-head bound"><h2>Selected work.</h2><a class="pill primary" href="/work">See all →</a></div>
-      <div class="wall" tabindex="0" aria-label="Scrollable work gallery"><div class="wall-track">${[0, 1].map(i => `<div class="wall-group" ${i ? 'aria-hidden="true"' : ''}>${wall.map(type => `<figure class="wall-item ${type}"><div class="wall-clip">${artwork(type)}</div>${type === 'metrics' ? '<figcaption>Figures and names changed</figcaption>' : ''}</figure>`).join('')}</div>`).join('')}</div></div>
+      <div class="wall" tabindex="0" aria-label="Scrollable work gallery"><div class="wall-track">${[0, 1].map(i => `<div class="wall-group" ${i ? 'aria-hidden="true"' : ''}>${wall.map((type,index) => `<figure class="wall-item ${type}"><div class="wall-clip">${reference.wall[index] ? photo(reference.wall[index].src, i ? '' : reference.wall[index].alt, 'wall-image') : artwork(type)}</div>${type === 'metrics' ? '<figcaption>Figures and names changed</figcaption>' : ''}</figure>`).join('')}</div>`).join('')}</div></div>
       <button class="motion pill" data-motion aria-pressed="false">Ⅱ <span>Pause motion</span></button>
     </section>
     <section class="skills bound"><h2>Skills and tools.</h2><div class="skills-grid">${skills.map(([title,type]) => `<article class="skill" data-skill="${type}"><h3>${title}</h3><div class="skill-art">${skillScene(type)}</div></article>`).join('')}</div></section>
@@ -89,15 +91,28 @@ function home() {
     ${contact(true)}</main>${footer(true)}`;
 }
 
+const previewVideos = {
+  hss: '/media/case-studies/hss/service-questions.mp4',
+  uniquefit: '/media/case-studies/uniquefit/videos/customization-dashboard-mobile-card.mp4',
+};
+function workPreview(project) {
+  if (project.id === 'hss-app') return `<div class="work-phone-strip">${reference.workPhones.filter(Boolean).map(src => photo(src,'','project-phone')).join('')}</div>`;
+  const src = reference.projectImages[project.id];
+  const video = previewVideos[project.id];
+  if (video) return `<video class="reference-work reference-phone" src="${video}"${src ? ` poster="${src}"` : ''} muted loop playsinline preload="metadata" aria-label="${escapeAttribute(project.subtitle)}"></video>`;
+  if (src) return photo(src,project.subtitle,`reference-work${['amn-healthcare','neuron7'].includes(project.id) ? ' reference-phone' : ''}`);
+  return artwork(project.art);
+}
+
 function work() {
   return `<main class="work-index"><h1>Work.</h1><ul class="projects">${projects.map((p) => `
     <li class="project">
       <a class="project-link" href="/${p.id}-case-study" aria-label="${p.name}, ${p.subtitle}">
-        <div class="project-art ${p.art}"><span class="badge">${p.badge}</span><div class="project-scene">${artwork(p.art)}${p.art === 'phones' ? ['shop', 'salon', 'booking'].map(artwork).join('') : ''}</div></div>
+        <div class="project-art ${p.art}"><span class="badge">${p.badge}</span><div class="project-scene">${workPreview(p)}</div></div>
         <div class="project-caption"><b class="monogram ${p.art}">${p.name === 'Hair System Salons' ? 'HS' : p.name.slice(0,2)}</b><div><h2>${p.name}</h2><p>${p.subtitle}</p></div>${p.locked ? '<span class="on-request">On request</span>' : ''}</div>
       </a>
       ${['phones','chat','health','jira','fashion'].includes(p.art) ? '<button class="scene-toggle" aria-label="Pause preview motion" aria-pressed="false">Ⅱ</button>' : ''}
-    </li>`).join('')}</ul><section class="work-end"><h2>Get in touch.</h2>${contacts()}<p class="work-source"><a href="https://dineshrevunuru.com/work"${external}>View original project media and case studies ↗</a></p></section></main>${footer()}`;
+    </li>`).join('')}</ul><section class="work-end"><h2>Get in touch.</h2>${contacts()}</section></main>${footer()}`;
 }
 
 const experience = [
@@ -116,15 +131,23 @@ const certifications = [
   ['Data Visualization for Dashboards','Top 10% of course takers · IxDF'],
   ['Enterprise Design Thinking Practitioner','Certified course · IBM'],
 ];
+const aboutMarks = {
+  'Hair System Salons': '/media/sketches/marks/hss.svg',
+  'Neudesic (an IBM Company)': '/media/sketches/marks/neudesic.png',
+  'Maxc Design Studio': '/media/sketches/marks/maxc.svg',
+  'DePaul University': '/media/sketches/marks/depaul.svg',
+  'Acharya Nagarjuna University': '/media/sketches/marks/anu.png',
+};
+
 function about() {
-  const pairs = (heading, rows) => `<section><h2>${heading}</h2><div class="about-pairs">${rows.map(([name, detail]) => `<div><strong>${name}</strong><span>${detail}</span></div>`).join('')}</div></section>`;
+  const pairs = (heading, rows) => `<section><h2>${heading}</h2><div class="about-pairs">${rows.map(([name, detail]) => `<div class="about-record">${photo(Object.entries(aboutMarks).find(([key]) => detail.startsWith(key))?.[1] || (detail.includes('IBM') ? '/media/certifications/ibm.png' : '/media/certifications/idf.jpg'),'','about-mark')}<div><strong>${name}</strong><span>${detail}</span></div></div>`).join('')}</div></section>`;
   const tags = (title, items) => `<h3>${title}</h3><ul class="tags">${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
   return `<main class="about-page">
-    <div class="about-intro"><div class="avatar" aria-hidden="true">DR</div><h1>Hi, I’m Dinesh</h1>
+    <div class="about-intro">${photo('/media/hero/dinesh-about.webp','Dinesh Revunuru','avatar')}<h1>Hi, I’m Dinesh</h1>
     <p>I’m a product designer with 7+ years of experience and a background in computer science and HCI. I’m a self-driven, strategic designer who leverages attention to detail and a focus on business results to craft products across tech, healthcare, and e-commerce.</p>
     <p>At Hair System Salons, I lead design and development for the booking platform, the iOS app, and an AI booking assistant, turning complex problems into products that are simple to use and built to scale. On the side, I design, build, and ship my own products.</p>
     <div class="actions"><a class="pill primary" href="${resume}"${external}><span aria-hidden="true">▤</span> Resume</a><a class="pill" href="mailto:${email}"><span aria-hidden="true">✉︎</span> Email</a><a class="pill circle" href="${linkedIn}" aria-label="LinkedIn"${external}>in</a><a class="pill circle" href="https://github.com/dineshrevunuru" aria-label="GitHub"${external}>◆</a></div></div>
-    <section><h2>Experience</h2><div class="experience">${experience.map(([symbol, company, ...roles]) => `<article><b class="monogram">${symbol}</b><div><h3>${company}</h3>${roles.map(([role,date]) => `<p>${role}<span>${date}</span></p>`).join('')}</div></article>`).join('')}</div></section>
+    <section><h2>Experience</h2><div class="experience">${experience.map(([symbol, company, ...roles]) => `<article>${aboutMarks[company] ? photo(aboutMarks[company],'','about-mark') : `<b class="monogram">${symbol}</b>`}<div><h3>${company}</h3>${roles.map(([role,date]) => `<p>${role}<span>${date}</span></p>`).join('')}</div></article>`).join('')}</div></section>
     ${pairs('Education',education)}${pairs('Certifications',certifications)}
     <section><h2>Skills &amp; tools</h2>
     ${tags('Design', ['Product &amp; interaction design','Prototyping','Design systems','Visual design','Accessibility','Information architecture','User flows &amp; wireframing','User research &amp; synthesis','Usability testing','Journey mapping','Conversational &amp; AI design','Storytelling &amp; presenting','Metrics &amp; A/B testing','Product strategy'])}
@@ -134,7 +157,8 @@ function about() {
 }
 
 function study(p) {
-  const article = (p.sections || []).map(([heading, copy, art]) => `<section class="study-section"><div class="study-text"><h2>${heading}</h2><p>${copy}</p></div>${art ? `<figure class="study-art ${art}">${artwork(art)}</figure>` : ''}</section>`).join('');
+  const content = reference.studies[p.id];
+  const article = content?.body.length ? content.body.join('') : (p.sections || []).map(([heading, copy, art]) => `<section class="study-section"><div class="study-text"><h2>${heading}</h2><p>${copy}</p></div>${art ? `<figure class="study-art ${art}">${artwork(art)}</figure>` : ''}</section>`).join('');
   const meta = [['Client', p.client || p.name], ['Year',p.year], ['Role',p.role],['Status',p.status],['Scale',p.scale],['Outcome',p.outcome]];
   const appStore = p.id === 'hss-app' ? '<a class="pill primary" href="https://apps.apple.com/us/app/hair-system-salons/id6803756152" target="_blank" rel="noopener noreferrer">View on the App Store　↗</a>' : '';
   const studyLinks = p.id === 'hss'
@@ -145,11 +169,11 @@ function study(p) {
   const next = projects[(projects.indexOf(p) + 1) % projects.length];
   const opening = p.id === 'uniquefit'
     ? `<section class="fashion-open"><h1>${p.title}</h1><div><article><h2>Project overview</h2><p>${p.intro[0]}</p><h2>Client</h2><strong class="fashion-mark">Unique Fit</strong></article><article><h2>My role</h2><strong>${p.role}</strong><p>User research, information architecture, wireframing, visual design and usability testing.</p></article><article><h2>Duration</h2><p>${p.year}</p></article></div></section>`
-    : `<section class="study-open"><dl>${meta.filter(([,v]) => v).map(([key,value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl><div><h1>${p.title}</h1>${p.intro.map(text => `<p>${text}</p>`).join('')}${appStore}${studyLinks}</div></section>`;
+    : `<section class="study-open"><dl>${meta.filter(([,v]) => v).map(([key,value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join('')}</dl><div><h1>${p.title}</h1>${content?.intro?.length ? content.intro.join('') : p.intro.map(text => `<p>${text}</p>`).join('')}${appStore}${studyLinks}</div></section>`;
   const pauseChat = p.id === 'hss' ? '<button class="motion pill study-motion" data-study-motion aria-pressed="false">Ⅱ Pause motion</button>' : '';
   const figure = `<figure class="study-art ${p.art}">${artwork(p.art)}</figure>`;
-  const locked = `<section class="locked ${p.art}"><div class="locked-art" aria-hidden="true">${artwork(p.art)}</div><form data-lock><span class="lock-label">LOCKED</span><h2>This case study is locked</h2><p>It is here for hiring teams, with a password shared on request.</p><label for="study-password">Password</label><div class="lock-field"><input id="study-password" type="password" required autocomplete="off"><button class="pill primary" type="submit">Unlock</button></div><p class="lock-message" role="status"></p><a href="mailto:${email}?subject=${encodeURIComponent('Password for the ' + p.name + ' case study')}">Ask for the password</a><a href="https://dineshrevunuru.com/${p.id}-case-study"${external}>View the original case study ↗</a></form></section>`;
-  return `<main class="case-study" data-study="${p.id}">${opening}${p.locked ? article + locked : figure + pauseChat + article}<nav class="study-nav" aria-label="Case study navigation"><a class="pill primary" href="/${next.id}-case-study">Next: ${next.name} →</a><a class="pill" href="/work">All work</a><a class="pill" href="https://dineshrevunuru.com/${p.id}-case-study"${external}>Original case study ↗</a></nav>${contact()}</main>${footer()}`;
+  const locked = `<section class="locked ${p.art}"><div class="locked-art" aria-hidden="true">${artwork(p.art)}</div><form data-lock><span class="lock-label">LOCKED</span><h2>This case study is locked</h2><p>It is here for hiring teams, with a password shared on request.</p><label for="study-password">Password</label><div class="lock-field"><input id="study-password" type="password" required autocomplete="off"><button class="pill primary" type="submit">Unlock</button></div><p class="lock-message" role="status"></p><a href="mailto:${email}?subject=${encodeURIComponent('Password for the ' + p.name + ' case study')}">Ask for the password</a></form></section>`;
+  return `<main class="case-study" data-study="${p.id}">${opening}${p.locked ? article + locked : (content?.hasHero ? '' : figure) + pauseChat + article}<nav class="study-nav" aria-label="Case study navigation"><a class="pill primary" href="/${next.id}-case-study">Next: ${next.name} →</a><a class="pill" href="/work">All work</a></nav>${contact()}</main>${footer()}`;
 }
 
 export const routes = {

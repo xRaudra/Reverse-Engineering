@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+const writing = JSON.parse(readFileSync(new URL('./reference-content.json', import.meta.url), 'utf8')).concepts;
+
 const concepts = [
   {
     route: 'amazon-quick-delegation', prototype: 'amazon-quick-delegation/prototype',
@@ -83,8 +86,7 @@ function conceptPage(concept) {
     <main class="concept-page"><div class="concept-intro"><p>Independent concept by Dinesh Revunuru · Unaffiliated with ${concept.name}</p><strong class="concept-name ${concept.accent}">${concept.name}</strong>
     <h1>${concept.title.join('<br>')}</h1>
     <div class="concept-meta"><div><b>What I did</b><p>${concept.role}</p></div><div><b>Built with</b><p>${concept.tools}</p></div><div><b>Quick link</b><p><a href="#prototype">Interactive prototype</a></p></div></div></div>
-    ${prototype(concept)}<div class="concept-copy"><h2>How did it start?</h2><p>${concept.summary}</p><h2>What the prototype explores</h2>${concept.steps.map(([name,copy]) => `<h3>${name}</h3><p>${copy}</p>`).join('')}
-    <details><summary>Sources and scope</summary><p>Read the original case study for the public research, sources, and limitations. <a href="https://dineshrevunuru.com/${concept.route}">Original case study ↗</a></p></details></div></main>
+    ${prototype(concept)}<div class="concept-copy reference-section">${writing[concept.route].join('')}</div></main>
     <footer class="small-footer"><a href="/agents">For agents</a> · Independent recreation · Unaffiliated with ${concept.name}</footer>`;
 }
 

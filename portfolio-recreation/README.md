@@ -23,3 +23,7 @@ The preview prints its local URL. The build produces 22 HTML pages, a custom 404
 - `styles.css` and `interactions.js` implement responsive layout, motion, pointer and keyboard behavior, and local demo state.
 
 See [TECHNICAL-ANALYSIS.md](TECHNICAL-ANALYSIS.md) for reference findings, verification and remaining differences.
+
+## Replacing the reference content
+
+`reference-content.json` contains the editable public case-study prose and the image references for Work and the homepage. Media files are stored under `media/` and copied into the production build. The shared portfolio identity and Work and About text live in `pages.mjs` and `projects.mjs`. Replace those files and media as you add your own portfolio content.

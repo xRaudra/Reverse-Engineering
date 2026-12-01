@@ -25,7 +25,7 @@ const dossier = [
   ['earlier-work.md','Earlier work','Neudesic between 2022 and 2024, and Maxc Design Studio before that.'],
   ['independent-concepts.md','Independent concepts','<a href="/amazon-quick-delegation">Amazon Quick</a>　<a href="/publix-the-trip">Publix</a>　<a href="/indeed-match-check">Indeed</a>　<a href="/mate-campaign-preflight">Mate</a>'],
   ['how-he-works.md','How he works','Research and synthesis, prototyping, design systems, implementation and evaluation.'],
-  ['this-site.md','About this site','This terminal contains a summary for the independent portfolio recreation. The source portfolio’s conversational interface is available at <a href="https://dineshrevunuru.com/lorem">dineshrevunuru.com/lorem</a>.'],
+  ['this-site.md','About this site','This terminal contains a summary for the independent portfolio recreation. The local conversation demo is available at <a href="/lorem">/lorem</a>.'],
   ['contact','Contact','Email: <a href="mailto:dineshrevunuru@gmail.com">dineshrevunuru@gmail.com</a>\nWork: <a href="/work">/work</a> · Chat demo: <a href="/lorem">/lorem</a> · Résumé: <a href="/resume">/resume</a>'],
 ];
 

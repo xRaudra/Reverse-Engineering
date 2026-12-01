@@ -281,7 +281,7 @@ background: ${color};`,
 
   function followPointer(event) {
     if (event.pointerType !== 'mouse' || hero.matches('.intro-frame, .inspect, .split-dragging')) return;
-    if (event.target.closest('.site-header a')) {
+    if (event.target.closest('.site-header nav, .site-header .identity')) {
       hero.classList.remove('split-following');
       setSplit(50);
       return;
@@ -443,9 +443,28 @@ if (gallery) {
   updateMotion();
 }
 
+const workVideos = document.querySelectorAll('.project video');
+if (workVideos.length) {
+  const playback = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const video = entry.target;
+      if (entry.isIntersecting && !reducedMotion.matches && !video.closest('.project').hasAttribute('data-paused')) {
+        video.play().catch(() => {});
+      } else video.pause();
+    }
+  }, { threshold: .3 });
+  workVideos.forEach(video => playback.observe(video));
+}
+
 document.querySelectorAll('.scene-toggle').forEach(button => {
   button.addEventListener('click', () => {
-    const paused = button.closest('.project').toggleAttribute('data-paused');
+    const project = button.closest('.project');
+    const paused = project.toggleAttribute('data-paused');
+    const video = project.querySelector('video');
+    if (video) {
+      if (paused) video.pause();
+      else video.play().catch(() => {});
+    }
     button.setAttribute('aria-pressed', String(paused));
     button.setAttribute('aria-label', paused ? 'Play preview motion' : 'Pause preview motion');
     button.textContent = paused ? '▶' : 'Ⅱ';
@@ -456,7 +475,7 @@ document.querySelectorAll('[data-lock]').forEach(form => {
   form.addEventListener('submit', event => {
     event.preventDefault();
     form.querySelector('input').value = '';
-    form.querySelector('.lock-message').textContent = 'This recreation contains only the public preview. Use the original site to view the case study.';
+    form.querySelector('.lock-message').textContent = 'Only the public preview is available in this recreation.';
   });
 });
 

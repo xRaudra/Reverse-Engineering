@@ -58,3 +58,7 @@ The unlocked design preview shows the grid, ruler and measured heading. The lock
 The homepage split recenters over the identity and each navigation link. Pointer tracking resumes as soon as the pointer leaves those links. The grid starts at the same horizontal coordinate as the identity, including on ultrawide screens.
 
 The comparison covered Work, About, the eight project case studies and four concept articles at laptop and desktop sizes. Work uses the reference's 600px desktop card height and grid gap. About shifts to a compact introduction on screens 720px tall or shorter, and the project studies share the measured content and metadata rails. Work and each project link to the original site for its original media and writing.
+
+## Local content and media follow-up
+
+At the user's request, the build bundles public reference photographs, project stills, charts, videos, and article copy for replacement with the user's own material. The independent templates render that content from local files. The site has no links to the reference domain and fetches no files from it in the browser. Work previews play only when visible, and the Uniquefit article includes its three controlled video players. Proprietary product screenshots are presented as media. The live project interactions and protected case-study contents are outside this static recreation.

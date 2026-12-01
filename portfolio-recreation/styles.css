@@ -928,3 +928,34 @@ body:has(.home-main) { background: #161616; }
   .concept-intro { padding-top: 63px; }
   .concept-intro:has(.concept-name.violet) { padding-top: 73px; }
 }
+
+.team-logo { max-width: 132px; height: 35px; object-fit: contain; filter: grayscale(1); opacity: .68; }
+.wall-image { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; }
+.wall-item .wall-clip { position: relative; }
+.wall-item .wall-image { position: absolute; inset: 0; }
+.reference-chart { width: 100%; border-radius: 18px; box-shadow: 0 10px 25px #0001; }
+.reference-chart:not(:first-child) { opacity: 0; }
+.avatar { object-fit: cover; }
+.reference-work { display: block; width: 90%; height: 85%; object-fit: contain; }
+.reference-work.reference-phone { width: auto; max-width: 88%; height: 86%; border-radius: 20px; }
+.project-art.phones .project-scene:has(.work-phone-strip) { padding: 72px 0 0; }
+.work-phone-strip { display: flex; align-items: start; width: max-content; gap: 16px; animation: work-phone-scroll 34s linear infinite alternate; }
+.project-phone { width: 248px; flex: none; display: block; border-radius: 22px; }
+@keyframes work-phone-scroll { to { transform: translateX(-72%); } }
+.reference-figure { width: min(1128px,calc(100% - 2 * var(--gutter))); margin: clamp(42px,6vw,84px) auto 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.reference-figure img, .reference-figure video { flex: 0 1 auto; max-width: 100%; max-height: 780px; min-width: 0; width: auto; height: auto; object-fit: contain; border-radius: 14px; }
+.reference-figure:has(> img:nth-of-type(2)) img { max-width: min(100%,340px); max-height: 620px; }
+.reference-figure figcaption { width: 100%; max-width: 660px; font-size: 14px; color: var(--muted); line-height: 1.55; }
+.study-text p + p { margin-top: 18px; }
+.reference-section { width: min(880px,calc(100% - 2 * var(--gutter))); margin-inline: auto; margin-top: 44px; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
+.reference-section img, .reference-section video { max-width: 100%; max-height: 720px; margin: 16px auto; display: block; }
+.reference-section h2, .reference-section h3, .reference-section h4 { margin-block: 24px 14px; }
+.reference-section p, .reference-section table { margin-block: 14px; }
+.reference-section a, .study-text a { text-decoration: underline; text-underline-offset: 3px; }
+.reference-section pre, .reference-section table { max-width: 100%; overflow: auto; }
+.concept-copy .reference-figure { width: 100%; }
+@media (max-width:900px) {
+  .project-phone { width: 195px; }
+}
+.about-record { display: flex; align-items: flex-start; gap: 16px; }
+.about-mark { width: 40px; height: 40px; flex: 0 0 40px; padding: 5px; object-fit: contain; background: #fff; border-radius: 11px; }

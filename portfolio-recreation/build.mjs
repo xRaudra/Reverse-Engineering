@@ -1,9 +1,10 @@
 import { dirname } from 'node:path';
-import { copyFile, mkdir, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, writeFile } from 'node:fs/promises';
 import { dossierText } from './auxiliary.mjs';
 import { routes, renderPage } from './pages.mjs';
 
 await mkdir('dist', { recursive: true });
+await cp('media', 'dist/media', { recursive: true });
 for (const file of ['styles.css', 'interactions.js']) {
   await copyFile(file, `dist/${file}`);
 }
