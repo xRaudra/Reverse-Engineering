@@ -117,6 +117,30 @@ line-height: ${style.lineHeight};`;
     setTimeout(() => { button.textContent = 'Copy'; }, 1500);
   });
 
+  function followPointer(event) {
+    if (event.pointerType !== 'mouse' || hero.matches('.intro-frame, .inspect, .split-dragging')) return;
+    if (event.target.closest('.site-header')) {
+      setSplit(50);
+      return;
+    }
+    const controls = inspect.getBoundingClientRect();
+    if (event.clientY >= controls.top - 12 && event.clientY <= controls.bottom + 12) return;
+    const rect = hero.getBoundingClientRect();
+    hero.classList.add('split-following');
+    setSplit((event.clientX - rect.left) / rect.width * 100);
+  }
+
+  hero.addEventListener('pointermove', followPointer);
+  hero.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse' || hero.matches('.intro-frame, .inspect, .split-dragging')) return;
+    hero.classList.remove('split-following');
+    setSplit(50);
+  });
+  hero.querySelector('.site-header').addEventListener('pointerenter', () => {
+    if (hero.matches('.intro-frame, .inspect, .split-dragging')) return;
+    hero.classList.remove('split-following');
+  });
+
   slider.addEventListener('input', () => setSplit(Number(slider.value)));
   divider.addEventListener('pointerdown', event => {
     hero.classList.add('split-dragging');
@@ -466,11 +490,78 @@ if (hero && 'IntersectionObserver' in window) {
     }
     scenes.observe(element);
   });
-  const footerTitle = document.querySelector('.large-footer strong');
-  footerTitle.classList.add('footer-motion');
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    footerTitle.classList.add('scene-visible');
-    observer.disconnect();
-  }).observe(document.querySelector('.footer-trigger'));
+}
+
+const wordmark = document.querySelector('.footer-wordmark');
+if (wordmark) {
+  const letters = [...wordmark.children];
+  const footer = wordmark.closest('footer');
+  const contact = document.querySelector('.home-main .contact');
+  const sizes = letters.map(() => 1);
+  let glyphs = [];
+  let radius = 1;
+  let pointer = null;
+  let frame = 0;
+  let lastTime = 0;
+
+  function paint() {
+    let anchorShift = 0;
+    let runningShift = 0;
+    glyphs.forEach(({ left, width }, index) => {
+      const stretch = width * (sizes[index] - 1);
+      if (pointer !== null) anchorShift += stretch * Math.max(0, Math.min(1, (pointer - left) / width));
+    });
+    glyphs.forEach(({ width }, index) => {
+      letters[index].style.transform = `translateX(${(runningShift - anchorShift).toFixed(2)}px) scale(${sizes[index].toFixed(4)})`;
+      runningShift += width * (sizes[index] - 1);
+    });
+  }
+
+  function animate(time) {
+    const weight = 1 - Math.exp(-Math.min(time - lastTime || 16, 64) / 90);
+    lastTime = time;
+    let moving = false;
+    glyphs.forEach(({ left, width }, index) => {
+      const distance = pointer === null ? Infinity : Math.abs(left + width / 2 - pointer);
+      const goal = distance < radius ? 1 + .42 * (.5 + .5 * Math.cos(Math.PI * distance / radius)) : 1;
+      const remaining = goal - sizes[index];
+      sizes[index] = Math.abs(remaining) < .0005 ? goal : sizes[index] + remaining * weight;
+      moving ||= sizes[index] !== goal;
+    });
+    paint();
+    frame = moving ? requestAnimationFrame(animate) : 0;
+  }
+
+  function updatePointer(value) {
+    pointer = value;
+    if (frame || reducedMotion.matches) return;
+    lastTime = performance.now();
+    frame = requestAnimationFrame(animate);
+  }
+
+  function measureWordmark() {
+    for (const letter of letters) letter.style.transform = '';
+    glyphs = letters.map(letter => ({ left: letter.getBoundingClientRect().left, width: letter.offsetWidth }));
+    radius = 1.15 * parseFloat(getComputedStyle(wordmark).fontSize);
+    paint();
+  }
+
+  window.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+    const rect = wordmark.getBoundingClientRect();
+    const overWordmark = event.clientY >= rect.top - 40 && event.clientY <= rect.bottom;
+    updatePointer(overWordmark && event.clientY >= contact.getBoundingClientRect().bottom ? event.clientX : null);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => updatePointer(null));
+  window.addEventListener('scroll', () => { if (pointer !== null) updatePointer(null); }, { passive: true });
+  reducedMotion.addEventListener('change', event => {
+    if (!event.matches) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    pointer = null;
+    sizes.fill(1);
+    for (const letter of letters) letter.style.transform = '';
+  });
+  new ResizeObserver(measureWordmark).observe(footer);
+  document.fonts.ready.then(measureWordmark);
 }

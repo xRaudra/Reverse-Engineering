@@ -18,12 +18,17 @@ function contacts() {
   return `<div class="actions"><a class="pill primary" href="mailto:${email}">${email}</a><a class="pill" href="${linkedIn}"${external}>LinkedIn ↗</a><a class="pill" href="${resume}"${external}>Resume ♧</a></div>`;
 }
 
-function contact() {
-  return `<section class="contact"><h2>If you are thinking about hiring me or would like to discuss a project, get in touch.</h2>${contacts()}</section>`;
+function contact(homepage = false) {
+  const text = homepage
+    ? 'If you are thinking about hiring<br class="contact-break"> me or would like to discuss<br class="contact-break"> a project, get in touch.'
+    : 'If you are thinking about hiring me or would like to discuss a project, get in touch.';
+  return `<section class="contact"><h2>${text}</h2>${contacts()}</section>`;
 }
 
 function footer(large = false) {
-  return `<footer class="${large ? 'large-footer' : 'small-footer'}"><div>Independent recreation of <a href="https://dineshrevunuru.com/"${external}>Dinesh Revunuru’s portfolio</a>. Unaffiliated with the designer.</div>${large ? '<strong>Designerrr</strong>' : ''}</footer>`;
+  const credit = `Independent recreation of <a href="https://dineshrevunuru.com/"${external}>Dinesh Revunuru’s portfolio</a>`;
+  if (!large) return `<footer class="small-footer">${credit}. Unaffiliated with the designer.</footer>`;
+  return `<footer class="large-footer"><p class="footer-credit">${credit}</p><p class="footer-wordmark" aria-hidden="true">${Array.from('Designerrr', (letter, index) => `<b${index >= 7 ? ' class="loose"' : ''}>${letter}</b>`).join('')}</p></footer>`;
 }
 
 const testimonials = [
@@ -80,7 +85,7 @@ function home() {
     </section>
     <section class="skills bound"><h2>Skills and tools.</h2><div class="skills-grid">${skills.map(([title,type]) => `<article class="skill" data-skill="${type}"><h3>${title}</h3><div class="skill-art">${skillScene(type)}</div></article>`).join('')}</div></section>
     <section class="testimonials bound"><h2>What people say.</h2><div>${testimonials.map(([quote, name, position]) => `<figure><blockquote>“${quote}”</blockquote><figcaption>${name}<small>${position}</small></figcaption></figure>`).join('')}</div></section>
-    ${contact()}<span class="footer-trigger" aria-hidden="true"></span></main>${footer(true)}`;
+    ${contact(true)}</main>${footer(true)}`;
 }
 
 function work() {
