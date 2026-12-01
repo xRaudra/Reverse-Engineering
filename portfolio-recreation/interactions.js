@@ -5,7 +5,8 @@ if (hero) {
   const slider = hero.querySelector('.split-input');
   const divider = hero.querySelector('.divider');
   const overlay = hero.querySelector('.measurements');
-  const inspect = hero.querySelector('[data-inspect]');
+  const heroControls = hero.querySelector('.hero-controls');
+  const inspect = heroControls.querySelector('[data-inspect]');
   const panel = hero.querySelector('.inspect-panel');
   const guides = hero.querySelector('.inspect-guides');
   const layerNames = ['Name', 'Work link', 'About link', 'LinkedIn icon', 'Heading / Display', 'Body', 'See the work', 'About'];
@@ -367,10 +368,20 @@ background: ${color};`,
     hero.classList.remove('split-dragging');
   });
   hero.querySelector('[data-side="design"]').addEventListener('click', () => toggleInspect(true));
-  hero.querySelector('[data-side="live"]').addEventListener('click', () => {
+  heroControls.querySelector('[data-side="live"]').addEventListener('click', () => {
     toggleInspect(false);
     hero.classList.remove('split-following');
     setSplit(0);
+    heroControls.hidden = true;
+  });
+  document.addEventListener('pointermove', event => {
+    if (heroControls.hidden && event.pointerType === 'mouse') heroControls.hidden = false;
+  });
+  hero.addEventListener('pointerdown', event => {
+    if (heroControls.hidden && event.pointerType !== 'mouse') heroControls.hidden = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (heroControls.hidden && event.key === 'Tab') heroControls.hidden = false;
   });
   inspect.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' || hero.classList.contains('inspect')) return;

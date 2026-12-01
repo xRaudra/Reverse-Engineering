@@ -78,6 +78,7 @@ hr { border: 0; border-top: 1px solid #0002; margin: 10px 0; }
 .hero { touch-action: pan-y pinch-zoom; }
 .hero.split-dragging { cursor: ew-resize; user-select: none; }
 .hero-controls { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.hero-controls[hidden] { display: none; }
 .hero-controls button { border: 0; padding: 8px 11px; border-radius: 11px; color: white; background: #1d1b1b9e; letter-spacing: -.02em; }
 .hero-controls [data-side=design] { background: var(--blue); }
 .hero-controls [data-inspect] { height: 48px; padding: 0 20px; border: 2px solid var(--blue); border-radius: 100px; background: white; color: var(--ink); font-weight: 600; box-shadow: 0 6px 12px #1628ff30; }
